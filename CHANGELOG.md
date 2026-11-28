@@ -4,7 +4,7 @@
 
 See docs/RELEASE_1.1.1.md for what was checked and what was not.
 
-- Built against OpenPluginSDK `07f97e1`. A project saved with 1.0.0 now opens with its settings in VST3,
+- Built against OpenPluginSDK `247999b`. A project saved with 1.0.0 now opens with its settings in VST3,
   Audio Unit and AAX hosts too (1.1.0 read them in CLAP hosts only). The macOS VST3, Audio Unit and AAX
   no longer carry the SDK's unused typefaces.
 - Fixed: with the Mic input, a loud tone below about 100 Hz (from -20 dBFS at 16x oversampling, from
