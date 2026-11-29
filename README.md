@@ -19,6 +19,7 @@ with an output FFT. HP/LP filters stay editable when routed to a sidechain and d
   read them in CLAP hosts only.
 - Fixed: with the Mic input, a loud tone below about 100 Hz could make the output overflow after a few
   seconds and leave the instance silent until it was reset. 1.0.0 and 1.1.0 both did this.
+- **Linux is back:** VST3, CLAP and LV2 for x86_64.
 - From OpenPluginSDK: an Audio Unit host that sets a switch between two steps gets the nearest step, and
   edits made in a VST3 host while the plugin is not processing are kept in the project.
 - Otherwise the plugin of 1.1.0: the circuit model of 1.0 on OpenPluginSDK, the editor drawn by
@@ -28,14 +29,16 @@ with an output FFT. HP/LP filters stay editable when routed to a sidechain and d
 
 - **macOS 11 or later (Apple Silicon and Intel):** [Blue-Channel-1.1.1-macos.pkg](https://github.com/MistaMin/BlueChannel/releases/download/v1.1.1/Blue-Channel-1.1.1-macos.pkg)
 - **Windows 10 or later (x64):** [Blue-Channel-1.1.1-windows-x64-setup.exe](https://github.com/MistaMin/BlueChannel/releases/download/v1.1.1/Blue-Channel-1.1.1-windows-x64-setup.exe)
+- **Linux (x86_64, glibc 2.35 or later):** [Blue-Channel-1.1.1-linux-x86_64.tar.gz](https://github.com/MistaMin/BlueChannel/releases/download/v1.1.1/Blue-Channel-1.1.1-linux-x86_64.tar.gz)
 
 The macOS installer offers **VST3, Audio Unit, CLAP, LV2 and AAX**, all freeware. It is signed with a
 Developer ID and notarised by Apple, and the AAX plug-in is signed with PACE Eden for Pro Tools. The
-Windows installer offers **VST3 and CLAP** and is not code signed. Checksums, the manual as a PDF and the
+Windows installer offers **VST3 and CLAP** and is not code signed. The Linux tarball holds **VST3, CLAP
+and LV2** under `usr/lib`; copy them to `~/.vst3`, `~/.clap` and `~/.lv2`. Checksums, the manual as a PDF and the
 manifest are on the [release page](https://github.com/MistaMin/BlueChannel/releases/tag/v1.1.1).
 
-Not in 1.1: a standalone application, LV2 and AAX on Windows, and Linux. HQ mode is macOS only. The
-Windows build was built and tested by machine and has not been opened in a host by a person. For the
+Not in 1.1: a standalone application, and LV2 and AAX on Windows. HQ mode is macOS only. The Windows
+and Linux builds were built and tested by machine and have not been opened in a host by a person. For the
 missing platforms and formats, [1.0.0](https://github.com/MistaMin/BlueChannel/releases/tag/v1.0.0)
 stays available.
 
