@@ -1,0 +1,109 @@
+# SPDX-License-Identifier: MIT
+# Builds and tests the OpenPluginSDK build of Blue Channel (plugin/) on Linux x86_64 and keeps the
+# CLAP, LV2 and VST3 plug-ins as a tarball in a run artifact. No HQ Mode and no standalone here.
+# ubuntu-22.04: the plug-ins then need glibc 2.35 or later.
+name: linux
+
+on:
+  push:
+    branches: [openplugin-port]
+    tags: ["v*"]
+  workflow_dispatch:
+
+env:
+  # The VST3 SDK revision the source is built and tested with on macOS.
+  VST3_SDK_REF: v3.8.1_build_84
+
+jobs:
+  linux:
+    name: Linux x86_64 build, tests and tarball
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - name: Check out Blue Channel
+        uses: actions/checkout@v4
+        with:
+          path: BlueChannel
+      # Cargo takes the SDK's crates at the revision in plugin/Cargo.toml; the VST3 shell is built
+      # from a checkout of the same one.
+      - name: Read the OpenPluginSDK revision
+        id: sdk
+        run: |
+          rev="$(sed -n 's/^openplugin = .*rev = "\([0-9a-f]*\)".*/\1/p' BlueChannel/plugin/Cargo.toml | head -n 1)"
+          [ -n "$rev" ] || { echo "no OpenPluginSDK revision in plugin/Cargo.toml" >&2; exit 1; }
+          echo "rev=$rev" >> "$GITHUB_OUTPUT"
+      - name: Check out OpenPluginSDK
+        uses: actions/checkout@v4
+        with:
+          repository: MistaMin/OpenPluginSDK
+          ref: ${{ steps.sdk.outputs.rev }}
+          path: OpenPluginSDK
+      - name: Check out the VST3 SDK
+        uses: actions/checkout@v4
+        with:
+          repository: steinbergmedia/vst3sdk
+          ref: ${{ env.VST3_SDK_REF }}
+          path: vst3sdk
+          submodules: recursive
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+      # lv2-dev and sordi give lv2_validate; libxcb1-dev is for the VST3 shell's editor.
+      - name: Install the build and check tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends libxcb1-dev lv2-dev sordi
+
+      # tests/null.rs compares against an installed 1.0.0 and is run on the release machine.
+      - name: Tests
+        working-directory: BlueChannel/plugin
+        run: cargo test --release --lib --test conformance --test host_behaviour --test state --test offline
+
+      # The script checks its own output: exported entry points, linked libraries, no build path.
+      # The model is C++, so the C++ runtime is a library the plug-ins may need.
+      - name: Build the plug-ins
+        working-directory: BlueChannel/plugin
+        run: |
+          set -euo pipefail
+          "$GITHUB_WORKSPACE/OpenPluginSDK/scripts/build_plugin_linux.sh" \
+            --manifest-path Cargo.toml --name "Blue Channel" --version "$(cat ../VERSION)" \
+            --manufacturer OpenGrid --ttl-bin lv2_ttl --formats clap,lv2,vst3 --editor --tail --strip \
+            --allow-lib libstdc++.so.6 --vst3-sdk "$GITHUB_WORKSPACE/vst3sdk" \
+            --out "$GITHUB_WORKSPACE/dist" --work-dir "$GITHUB_WORKSPACE/build-plugins"
+
+      # lv2_validate skips a file it cannot open and still prints "0 errors".
+      - name: lv2_validate
+        run: |
+          set -euo pipefail
+          cd dist/BlueChannel.lv2
+          lv2_validate manifest.ttl BlueChannel.ttl 2>&1 | tee "$RUNNER_TEMP/lv2_validate.log"
+          grep -q '^Found 0 errors' "$RUNNER_TEMP/lv2_validate.log"
+          if grep -Eq '^error|Skipping file (manifest|BlueChannel)\.ttl' "$RUNNER_TEMP/lv2_validate.log"; then exit 1; fi
+
+      - name: Build the tarball
+        run: |
+          set -euo pipefail
+          version="$(cat BlueChannel/VERSION)"
+          name="Blue-Channel-$version-linux-x86_64"
+          stage="$RUNNER_TEMP/$name"
+          mkdir -p "$stage/usr/lib/clap" "$stage/usr/lib/lv2" "$stage/usr/lib/vst3"
+          cp "dist/Blue Channel.clap" "$stage/usr/lib/clap/"
+          cp -R dist/BlueChannel.lv2 "$stage/usr/lib/lv2/"
+          cp -R "dist/Blue Channel.vst3" "$stage/usr/lib/vst3/"
+          cp BlueChannel/LICENSE BlueChannel/BINARY_LICENSE.txt BlueChannel/THIRD_PARTY_LICENSES.md \
+            BlueChannel/CHANGELOG.md BlueChannel/docs/USER_MANUAL.md "$stage/"
+          cp OpenPluginSDK/crates/goodlookindri/shell/fonts/OFL.txt "$stage/SourceSansPro-OFL.txt"
+          cp -R BlueChannel/docs/images "$stage/images"
+          tar -C "$RUNNER_TEMP" --owner=0 --group=0 -czf "$name.tar.gz" "$name"
+          sha256sum "$name.tar.gz" > "$name.tar.gz.sha256"
+          tar -tzf "$name.tar.gz" | grep -v '/images/'
+          ls -l "$name.tar.gz"; cat "$name.tar.gz.sha256"
+
+      - name: Keep the plug-ins and the tarball
+        uses: actions/upload-artifact@v4
+        with:
+          name: blue-channel-linux-x86_64
+          path: |
+            Blue-Channel-*-linux-x86_64.tar.gz
+            Blue-Channel-*-linux-x86_64.tar.gz.sha256
+          if-no-files-found: error
