@@ -182,9 +182,10 @@ ids, in the same order. What differs:
 - Parameters are shown to the host in their own units (dB, Hz, positions); 1.0 showed every one as 0 to 1.
   Automation of switches plays back as before. Automation of continuous controls that a CLAP host recorded
   with 1.0 plays back at other values and has to be redrawn.
-- A project saved with 1.0 opens with its settings in a CLAP host. **In VST3, Audio Unit and AAX hosts the
-  settings saved by 1.0 are not read: the plugin opens at its defaults.** Keep 1.0 for those projects, or
-  note the settings before updating.
+- A project saved with 1.0 opens with its settings, from version 1.1.1 on. (1.1.0 read them in CLAP hosts
+  only and opened at its defaults in VST3, Audio Unit and AAX hosts.) The AAX path has been tested with a
+  state of 1.0 and not yet with a Pro Tools session: note the settings of a Pro Tools project before
+  updating.
 - A change of a parameter inside an audio block takes effect at its exact position, where 1.0 applied it
   from the start of the block.
 - A 5 second tail is reported to the host (1.0 reported none), so a host that stops processing silent
@@ -194,6 +195,8 @@ ids, in the same order. What differs:
 
 - **macOS 11 or later (Apple Silicon and Intel):** VST3, Audio Unit, CLAP, LV2 and AAX.
 - **Windows 10 or later (x64):** VST3 and CLAP.
+- **Linux (x86_64, glibc 2.35 or later):** VST3, CLAP and LV2, in a tarball; copy them to `~/.vst3`,
+  `~/.clap` and `~/.lv2`. No HQ mode.
 - A standalone application is built from source and is not in the installers.
 - **Licensing:** Blue Channel source code is MIT licensed. The official plugin binaries, including the macOS AAX plugin, are distributed as **freeware**, free of charge for personal or commercial audio production.
 - **Third-party attribution:** The AAX plugin is digitally signed with PACE Eden for Pro Tools compatibility. See [BINARY_LICENSE.txt](../BINARY_LICENSE.txt) and [THIRD_PARTY_LICENSES.md](../THIRD_PARTY_LICENSES.md).

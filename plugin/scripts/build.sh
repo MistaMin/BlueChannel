@@ -9,7 +9,7 @@
 #
 # Where things are found (set the variable, or keep the checkout in a Dependencies or SDKs folder
 # beside or above this repository):
-#   OPENPLUGIN_SDK   OpenPluginSDK checkout (GoodLookinDri beside it)
+#   OPENPLUGIN_SDK   OpenPluginSDK checkout (GoodLookin DRI is in its crates/)
 #   VST3_SDK, AU_SDK, AAX_SDK
 #   BLUECHANNEL_NGSPICE_INCLUDE, BLUECHANNEL_NGSPICE_LIBRARY, BLUECHANNEL_HQ_NOTICES   for --hq;
 #     default: ../build/deps/ngspice-universal, as built for the JUCE release
@@ -52,17 +52,12 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-# Cargo takes the SDK from this checkout. The file holds machine paths and is not in Git.
-if [ ! -f "$here/.cargo/config.toml" ]; then
-  mkdir -p "$here/.cargo"
-  cat > "$here/.cargo/config.toml" <<EOF
-# Written by scripts/build.sh: where this machine keeps OpenPluginSDK.
-[patch.crates-io]
-openplugin = { path = "$SDK/crates/openplugin" }
-openplugin-testing = { path = "$SDK/crates/openplugin-testing" }
-goodlookindri-shell = { path = "$SDK/../GoodLookinDri/shell" }
-EOF
-fi
+# Cargo takes the SDK's crates from Git at the revision in Cargo.toml; the format shells are built
+# from this checkout. The two must be the same revision.
+rev="$(sed -n 's/^openplugin = .*rev = "\([0-9a-f]*\)".*/\1/p' "$here/Cargo.toml" | head -n 1)"
+[ -n "$rev" ] || { echo "no OpenPluginSDK revision in $here/Cargo.toml" >&2; exit 1; }
+have="$(git -C "$SDK" rev-parse HEAD)"
+[ "$have" = "$rev" ] || { echo "$SDK is at $have, but Cargo.toml pins $rev; check out that revision" >&2; exit 1; }
 
 features=standalone
 if [ "$hq" = 1 ]; then
@@ -100,6 +95,16 @@ if [ -d "$app" ]; then
   /usr/libexec/PlistBuddy -c "Add :CFBundleIconFile string BlueChannel" "$app/Contents/Info.plist"
   codesign --force --sign - "$app"
 fi
+
+# The licence of the toolkit's built-in typeface inside every binary.
+fonts="$SDK/crates/goodlookindri/shell/fonts"
+for bundle in "$out"/*.clap "$out"/*.vst3 "$out"/*.component "$out"/*.aaxplugin "$out"/*.app "$out"/*.lv2; do
+  [ -d "$bundle" ] || continue
+  if [ -d "$bundle/Contents" ]; then notices="$bundle/Contents/Resources/ThirdParty"; else notices="$bundle/ThirdParty"; fi
+  mkdir -p "$notices"
+  cp "$fonts/OFL.txt" "$notices/SourceSansPro-OFL.txt"
+  if [ -d "$bundle/Contents" ]; then codesign --force --sign - "$bundle"; fi
+done
 
 if [ "$hq" = 1 ]; then
   # The solver beside each plugin binary, where it is looked for first, with its notices.
