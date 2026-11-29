@@ -195,6 +195,8 @@ ids, in the same order. What differs:
 
 - **macOS 11 or later (Apple Silicon and Intel):** VST3, Audio Unit, CLAP, LV2 and AAX.
 - **Windows 10 or later (x64):** VST3 and CLAP.
+- **Linux (x86_64, glibc 2.35 or later):** VST3, CLAP and LV2, in a tarball; copy them to `~/.vst3`,
+  `~/.clap` and `~/.lv2`. No HQ mode.
 - A standalone application is built from source and is not in the installers.
 - **Licensing:** Blue Channel source code is MIT licensed. The official plugin binaries, including the macOS AAX plugin, are distributed as **freeware**, free of charge for personal or commercial audio production.
 - **Third-party attribution:** The AAX plugin is digitally signed with PACE Eden for Pro Tools compatibility. See [BINARY_LICENSE.txt](../BINARY_LICENSE.txt) and [THIRD_PARTY_LICENSES.md](../THIRD_PARTY_LICENSES.md).
