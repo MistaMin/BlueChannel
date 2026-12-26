@@ -4,6 +4,8 @@
 line and instrument inputs, filters, four-band EQ, compression, gate/expander, de-esser and output
 transformer in one plugin.
 
+> **Circuit files:** the stage circuits (`Source/Circuit/Netlists.h` and `Source/Circuit/HQAudioCircuit.h`) are not part of the public repository, so the public source does not build a complete plug-in on its own. The downloads are offline until a new version is ready.
+
 ![Digital interface](docs/images/blue-channel-digital.png)
 
 | Analogue-style | All Digital controls |
@@ -26,6 +28,8 @@ with an output FFT. HP/LP filters stay editable when routed to a sidechain and d
   GoodLookin DRI, the same plugin ids and 62 parameters. See the [1.1.1 release notes](docs/RELEASE_1.1.1.md).
 
 ## Download
+
+The downloads are offline until a new version is ready; the links in this section do not work until then.
 
 - **macOS 11 or later (Apple Silicon and Intel):** [Blue-Channel-1.1.1-macos.pkg](https://github.com/MistaMin/BlueChannel/releases/download/v1.1.1/Blue-Channel-1.1.1-macos.pkg)
 - **Windows 10 or later (x64):** [Blue-Channel-1.1.1-windows-x64-setup.exe](https://github.com/MistaMin/BlueChannel/releases/download/v1.1.1/Blue-Channel-1.1.1-windows-x64-setup.exe)

@@ -69,7 +69,7 @@ with the release artifacts. Windows/Linux HQ packaging is not validated.
 
 ## Build
 
-The authored numerical model is checked in as `Source/Circuit/HQAudioCircuit.h` under MIT. A public build
+The numerical model is `Source/Circuit/HQAudioCircuit.h`, which is not part of the public repository. A build
 does not read private reference documents, diagrams or extraction tools. Install shared ngspice headers
 and a library, then configure `-DBLUECHANNEL_HQ=ON`. Standard-only builds can leave this option off; their
 HQ status reports unavailable if an HQ export is attempted.

@@ -1,13 +1,12 @@
 # Source and reference-material policy
 
-Blue Channel's authored source, numerical netlists, behavioural models, calibration tables, tests and
+Blue Channel's authored source, behavioural models, calibration tables, tests and
 UI artwork are OpenGrid project work distributed under MIT. Device parameters and model equations are
 engineering approximations; the project does not distribute vendor SPICE implementation files or claim
 its estimates are measurements of physical hardware.
 
-The runtime models are `Source/Circuit/Netlists.h` and `Source/Circuit/HQAudioCircuit.h`. These numerical
-implementations are distinct from the original hardware documentation used during engineering. Public
-builds use only these models, public software dependencies and this repository.
+The stage circuits, `Source/Circuit/Netlists.h` and `Source/Circuit/HQAudioCircuit.h`, and the documents that
+describe them are not part of the public repository. A complete build needs them.
 
 Original hardware manuals, schematic drawings, datasheet files, OCR text, research renders, private
 reference decks and document-extraction tooling remain in a local private folder excluded from Git and

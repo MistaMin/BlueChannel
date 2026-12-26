@@ -16,6 +16,6 @@ flux law implicitly with the finite driver and feedback. Preserve the product's 
 Do not claim complete internal amplifier silicon, supply startup, measured hysteresis or hardware accuracy
 for missing/estimated data. See ../HQ_MODE.md for scope, integration policy and outstanding validation.
 
-For 1.0.0, the authored numerical runtime circuit is checked in at
-`Source/Circuit/HQAudioCircuit.h`. Private research material is not a build input.
+For 1.0.0, the authored numerical runtime circuit is
+`Source/Circuit/HQAudioCircuit.h`, which is not part of the public repository. Private research material is not a build input.
 Official macOS packages include a universal shared solver and corresponding source notices.

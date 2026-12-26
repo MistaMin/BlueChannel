@@ -51,6 +51,8 @@ VST is a trademark of Steinberg Media Technologies GmbH. AAX and Pro Tools are t
 
 ## Circuit data
 
+The stage netlists are not part of the public repository.
+
 The stage netlists in `Source/Circuit/Netlists.h` are OpenGrid transcriptions of a reference circuit model,
 with numerical component identifiers kept for traceability. Device behaviour uses generic published component data and
 OpenGrid's own measurements of the reference model (`docs/measurements`). No third-party schematics,
