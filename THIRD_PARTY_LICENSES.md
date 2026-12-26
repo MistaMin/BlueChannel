@@ -21,7 +21,7 @@ their own terms. Installers include the license and notice texts.
 | VST3 SDK (Steinberg) | VST3 format | MIT |
 | AudioUnitSDK (Apple, macOS only) | Audio Unit format | Apache License 2.0 |
 | AAX SDK (Avid, macOS only) | AAX format | Avid AAX Developer Agreement / SDK License |
-| ngspice 47 (macOS and Linux, loaded at run time) | HQ Mode's offline solver | BSD, MIT and LGPL parts; see below |
+| ngspice 47 (loaded at run time) | HQ Mode's offline solver | BSD, MIT and LGPL parts; see below |
 
 The standalone application, which is built from source and not part of the release, also links cpal
 (Apache License 2.0), coreaudio-rs, coreaudio-sys, core-foundation-sys, dasp_sample and mach2 (MIT or

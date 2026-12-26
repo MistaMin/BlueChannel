@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: MIT
 # Builds and tests the OpenPluginSDK build of Blue Channel (plugin/) on Windows x64 and keeps the
-# CLAP and VST3 plug-ins and the installer as a run artifact. Nothing is signed. AAX is not built
-# here (the AAX SDK is not public), and the SDK makes no LV2 or standalone on Windows.
+# CLAP and VST3 plug-ins, with HQ Mode's solver, and the installer as a run artifact. Nothing is
+# signed. AAX is not built here (the AAX SDK is not public), and the SDK makes no LV2 or standalone
+# on Windows.
 name: windows
 
 on:
@@ -49,23 +50,66 @@ jobs:
       - name: Install stable Rust
         uses: dtolnay/rust-toolchain@stable
 
+      # ngspice's own build runs in MSYS2, which the runner has.
+      - name: Build the HQ solver
+        shell: pwsh
+        working-directory: BlueChannel
+        env:
+          MSYSTEM: MINGW64
+          CHERE_INVOKING: '1'
+        run: |
+          C:\msys64\usr\bin\bash.exe -lc 'pacman -S --noconfirm --needed make bison flex mingw-w64-x86_64-gcc && JOBS=$(nproc) tools/build_hq_simulator_windows.sh'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       # tests/null.rs compares against an installed 1.0.0 and is run on the release machine.
       - name: Tests
         working-directory: BlueChannel/plugin
         run: cargo test --release --lib --test conformance --test host_behaviour --test state --test offline
 
+      - name: Test how the HQ solver is found and loaded
+        shell: bash
+        working-directory: BlueChannel
+        run: |
+          set -euo pipefail
+          cmake -S . -B build/tests
+          cmake --build build/tests --config Release --target BlueChannelHQLoaderTest
+          ctest --test-dir build/tests -C Release -R hq_loader --output-on-failure
+
+      # HQ Mode with the solver, and what a build does whose solver library is missing.
+      - name: Tests of HQ Mode
+        shell: bash
+        working-directory: BlueChannel/plugin
+        run: |
+          set -euo pipefail
+          cargo test --release --features hq --test hq
+          BLUECHANNEL_HQ_PACKAGED=1 cargo test --release --features hq --lib --test offline
+
+      # The solver goes beside the VST3 binary, and beside the CLAP file in a folder of its own.
       - name: Build the plug-ins
         shell: pwsh
         working-directory: BlueChannel/plugin
+        env:
+          BLUECHANNEL_HQ_PACKAGED: '1'
         run: |
           $ErrorActionPreference = 'Stop'
           $version = (Get-Content ..\VERSION -Raw).Trim()
           powershell -NoProfile -ExecutionPolicy Bypass -File "$env:GITHUB_WORKSPACE\OpenPluginSDK\scripts\windows\build_plugin.ps1" `
             -ManifestPath Cargo.toml -Name "Blue Channel" -Version $version `
-            -Manufacturer OpenGrid -BundleId com.opengrid.bluechannel -Formats clap,vst3 -Editor -Tail `
+            -Manufacturer OpenGrid -BundleId com.opengrid.bluechannel -Formats clap,vst3 -Features hq -Editor -Tail `
             -Vst3Sdk "$env:GITHUB_WORKSPACE\vst3sdk" -Out "$env:GITHUB_WORKSPACE\dist" `
             -WorkDir "$env:GITHUB_WORKSPACE\build-plugins"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $dist = "$env:GITHUB_WORKSPACE\dist"
+          $deps = '..\build\deps\ngspice-windows-x86_64'
+          $folders = @{ "$dist\Blue Channel HQ" = "$dist\Blue Channel HQ"
+            "$dist\Blue Channel.vst3\Contents\x86_64-win" = "$dist\Blue Channel.vst3\Contents\Resources\ThirdParty" }
+          foreach ($folder in $folders.Keys) {
+            $notices = $folders[$folder]
+            New-Item -ItemType Directory -Force -Path $folder, $notices | Out-Null
+            Copy-Item "$deps\lib\ngspice.dll" $folder
+            Copy-Item "$deps\COPYING" "$notices\ngspice-COPYING.txt"
+            Copy-Item ..\NGSPICE_SOURCE_NOTICE.txt $notices
+          }
 
       - name: Build the installer
         shell: pwsh
@@ -76,6 +120,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path $stage | Out-Null
           Copy-Item -Recurse dist\* $stage
           Copy-Item BlueChannel\LICENSE, BlueChannel\BINARY_LICENSE.txt, BlueChannel\THIRD_PARTY_LICENSES.md, `
+            BlueChannel\NGSPICE_SOURCE_NOTICE.txt, `
             BlueChannel\CHANGELOG.md, BlueChannel\docs\USER_MANUAL.md $stage
           Copy-Item -Recurse BlueChannel\docs\images (Join-Path $stage 'images')
           $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"

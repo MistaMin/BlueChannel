@@ -21,6 +21,7 @@ fn main() {
         let (os, arch) = (env::var("CARGO_CFG_TARGET_OS").unwrap_or_default(), env::var("CARGO_CFG_TARGET_ARCH").unwrap_or_default());
         let (prefix, file) = match os.as_str() {
             "macos" => ("/opt/homebrew".to_string(), "libngspice.dylib"),
+            "windows" => (format!("{manifest}/../build/deps/ngspice-windows-{arch}"), "ngspice.dll"),
             _ => (format!("{manifest}/../build/deps/ngspice-{os}-{arch}"), "libngspice.so"),
         };
         let include = env::var("BLUECHANNEL_NGSPICE_INCLUDE").unwrap_or_else(|_| format!("{prefix}/include"));

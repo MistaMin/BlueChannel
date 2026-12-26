@@ -18,6 +18,8 @@
  #define JUCE_MAC 1
 #elif defined(__linux__)
  #define JUCE_LINUX 1
+#elif defined(_WIN32)
+ #define JUCE_WINDOWS 1
 #endif
 #if defined(_WIN32)
  #ifndef NOMINMAX
@@ -41,6 +43,9 @@ public:
     String() = default;
     String(const char* s) : text(s ? s : "") {}
     String(std::string s) : text(std::move(s)) {}
+#if defined(_WIN32)
+    String(const wchar_t* s) { const auto utf8 = std::filesystem::path(s).u8string(); text.assign(utf8.begin(), utf8.end()); }
+#endif
     static String fromUTF8(const char* s) { return String(s); }
     String toLowerCase() const
     {
@@ -101,8 +106,8 @@ class File
 public:
     enum SpecialLocationType { tempDirectory };
     File() = default;
-    File(const String& p) : path(p.toStdString()) {}
-    File(const char* p) : path(p) {}
+    File(const String& p) : path(std::u8string(p.toStdString().begin(), p.toStdString().end())) {}
+    File(const char* p) : File(String(p)) {}
     static File getSpecialLocation(SpecialLocationType) { return at(std::filesystem::temp_directory_path(ignored())); }
     File getParentDirectory() const { return at(path.parent_path()); }
     File getChildFile(const char* name) const { return at(path / name); }
@@ -127,7 +132,7 @@ public:
         return std::filesystem::copy_file(path, target.path, std::filesystem::copy_options::overwrite_existing, error) && !error;
     }
     bool deleteFile() const { return std::filesystem::remove(path, ignored()); }
-    String getFullPathName() const { return path.string(); }
+    String getFullPathName() const { const auto utf8 = path.u8string(); return std::string(utf8.begin(), utf8.end()); }
 
 private:
     std::filesystem::path path;
@@ -143,7 +148,7 @@ public:
     {
         close();
 #if defined(_WIN32)
-        handle = LoadLibraryA(name.toStdString().c_str());
+        handle = LoadLibraryW(std::filesystem::path(std::u8string(name.toStdString().begin(), name.toStdString().end())).c_str());
 #else
         handle = dlopen(name.toStdString().c_str(), RTLD_LOCAL | RTLD_NOW);
 #endif

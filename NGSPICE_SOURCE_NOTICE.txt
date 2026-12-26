@@ -6,7 +6,7 @@ These rights are not restricted by the binary freeware terms.
 
 The release includes BlueChannel-<version>-ngspice-source.tar.gz (since 1.0.0), containing the
 unmodified upstream ngspice-47.tar.gz and the build script of every platform of
-that release: tools/build_hq_simulator_macos.sh and _linux.sh.
+that release: tools/build_hq_simulator_macos.sh, _linux.sh and _windows.sh.
 Upstream archive SHA-256:
 894e649651f1838a14095e5a5439e7d3aa63e87ede14d283173fda4fcdef675f
 Source URL:
@@ -22,12 +22,17 @@ macOS: the library install ID is set to @rpath/libngspice.0.dylib and it is
 code-signed as part of the release. Both arm64 and x86_64 are built.
 Linux: the library exports the ngSpice_* interface only and its soname is
 libngspice-bluechannel.so.
+Windows: the DLL exports its interface only and contains the GCC run
+time (GPLv3 with the GCC Runtime Library Exception) and winpthreads (MIT/BSD).
+Its build script links a small function of its own around pow(), for exact powers
+of ten; the ngspice source is not changed.
 
 You may rebuild or replace this library under its own licence terms: any
 ngspice 47 shared library under the same file name will be loaded. The
 library is beside each plugin/app executable: inside Contents/MacOS on macOS
-(libngspice.dylib), Contents/x86_64-linux of a VST3 (libngspice.so), beside the LV2 binary, and in the folder
-"Blue Channel HQ" beside the CLAP file on Linux.
+(libngspice.dylib), Contents/x86_64-linux or Contents/x86_64-win of a VST3
+(libngspice.so, ngspice.dll), beside the LV2 binary, and in the folder
+"Blue Channel HQ" beside the CLAP file on Linux and Windows.
 Each HQ instance loads a private temporary copy.
 Modified macOS bundles may need to be re-signed locally to satisfy platform code
 validation; this does not limit the licence permissions to modify or debug.

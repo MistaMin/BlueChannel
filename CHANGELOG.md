@@ -2,8 +2,9 @@
 
 ## Unreleased
 
-- HQ Mode on Linux: the CLAP, VST3 and LV2 come with the same ngspice 47 solver as on macOS, built by
-  `tools/build_hq_simulator_linux.sh`. Beside the CLAP file it is in the folder `Blue Channel HQ`.
+- HQ Mode on Linux (CLAP, VST3, LV2) and Windows (CLAP, VST3): the plug-ins come with the same ngspice 47 solver
+  as on macOS, built by `tools/build_hq_simulator_linux.sh` and `tools/build_hq_simulator_windows.sh`. Beside the
+  CLAP file it is in the folder `Blue Channel HQ`.
 - Fixed: with HQ on, a build without the solver (Linux and Windows up to 1.1.1) exported silence, also from
   a project saved on macOS. Without the solver, or where its library is missing, the export is now Standard at
   16x and the panel says so. The editor there does not offer HQ, and the

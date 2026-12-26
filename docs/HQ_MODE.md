@@ -76,7 +76,8 @@ The simulator keeps the last solved step only, not a history of the render. Long
 convergence sweeps, listening acceptance and DAW bounce acceptance are still open.
 Release 1.0.0 packages a universal macOS build. Signing, notarisation and validation results are recorded
 with the release artifacts. On Linux the CLAP and VST3 were checked in REAPER with renders of a few
-milliseconds. Windows HQ packaging is not validated.
+milliseconds. On Windows only the pieces were checked, under Wine: no Windows host has loaded
+that build yet.
 
 ## Build
 
@@ -97,7 +98,10 @@ cmake --build build/release-macos
 ctest --test-dir build/release-macos --output-on-failure
 ```
 
-For Linux, run `tools/build_hq_simulator_linux.sh`, then `plugin/scripts/build_linux.sh --hq`.
+For Linux, run `tools/build_hq_simulator_linux.sh`, then `plugin/scripts/build_linux.sh --hq`. For
+Windows, `tools/build_hq_simulator_windows.sh` makes the DLL in MSYS2 or on Linux with mingw-w64, and
+`.github/workflows/windows.yml` has the steps that build and package the plug-ins with it. Microsoft's
+compiler takes at most 16,380 characters in one string literal, so the circuit text has to be in pieces there.
 
 The package embeds the shared simulator beside each executable (beside a single-file CLAP: in the folder
 `Blue Channel HQ`) and includes its notices. Each offline

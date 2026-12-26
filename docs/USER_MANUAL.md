@@ -157,7 +157,7 @@ contribute to the white audio curve. Range switches and routing remain independe
 Use **All Controls** for all parameters, including gate, de-esser, blend, listening and oversampling,
 and **Overview** to return to the graphs. **Analogue** returns to the main panel.
 
-## HQ mode (macOS and Linux)
+## HQ mode
 
 Select the final **HQ** lamp in the analogue **Offline** selector to arm the full component solver
 for non-realtime export. Digital has the same HQ key in its Offline row on All Controls, with a
@@ -168,9 +168,9 @@ A stereo track takes twice as long as a mono one. HQ cannot solve a stereo compr
 Link** is on (it is by default): turn it off, or the whole export is Standard at 16x.
 See [HQ mode](HQ_MODE.md) for scope and limits.
 
-HQ needs the solver library that comes with the plug-in. On Linux it is inside the VST3 and LV2 folders;
-the CLAP is a single file, and its library is in the folder `Blue Channel HQ` beside it, which has to be
-copied along. Without the library, and in the Windows build, the plug-in does not offer HQ: a project that
+HQ needs the solver library that comes with the plug-in. On Linux and Windows it is inside the VST3
+and LV2 folders; the CLAP there is a single file, and its library is in the folder `Blue Channel HQ` beside it,
+which has to be copied along (the Windows installer does). Without the library the plug-in does not offer HQ: a project that
 has HQ on exports with Standard at 16x, the panel reads "HQ unavailable: exports use 16x", and the project
 keeps HQ for a build that has the solver, unless you choose another Offline setting.
 

@@ -23,6 +23,6 @@ For 1.0.0, the authored numerical runtime circuit is
 `Source/Circuit/HQAudioCircuit.h`, which is not part of the public repository. Private research material is not a build input.
 Official macOS packages include a universal shared solver and corresponding source notices.
 
-Amended 2026-12-26, at the owner's request: the Linux packages include the solver too, the same
+Amended 2026-12-26, at the owner's request: the Linux and Windows packages include the solver too, the same
 ngspice version and options. It stays a separate file that the user can replace (LGPL parts); where a format is
-a single file, as CLAP on Linux, it is in a folder beside it, not inside the plug-in.
+a single file, as CLAP on these systems, it is in a folder beside it, not inside the plug-in.

@@ -13,6 +13,8 @@
 #include "Circuit/HQAudioCircuit.h"
 #if JUCE_MAC || JUCE_LINUX
 #include <dlfcn.h>
+#elif JUCE_WINDOWS
+#include <windows.h>
 #endif
 #endif
 
@@ -23,7 +25,7 @@ namespace
 std::string number(double v) { std::ostringstream s; s << std::setprecision(17) << v; return s.str(); }
 #if BLUECHANNEL_HQ
 // The simulator library: beside the plugin binary; in a folder beside it, where the plugin is one file (CLAP on
-// Linux); or where this build was told that it is.
+// Linux and Windows); or where this build was told that it is.
 juce::File solverLibrary()
 {
     juce::File binary;
@@ -31,6 +33,13 @@ juce::File solverLibrary()
     Dl_info info {};
     if (dladdr(reinterpret_cast<void*>(&Renderer::compiled), &info) && info.dli_fname)
         binary = juce::File(juce::String::fromUTF8(info.dli_fname));
+#elif JUCE_WINDOWS
+    HMODULE module = nullptr;
+    wchar_t name[32768] {};
+    if (GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                           reinterpret_cast<LPCWSTR>(&Renderer::compiled), &module)
+        && GetModuleFileNameW(module, name, DWORD(std::size(name))) > 0)
+        binary = juce::File(juce::String(name));
 #endif
     if (binary.existsAsFile())
     {
@@ -329,6 +338,8 @@ struct Renderer::Impl
         int ident = 0;
         initSync(voltage,current,nullptr,&ident,this);
         send("set noaskquit");
+        // The run is announced as an hour long. ngspice estimates its memory from that and, on Windows, refuses it.
+        send("set no_mem_check");
         return !failed;
     }
     bool start(int factor)

@@ -43,7 +43,7 @@ and LV2** under `usr/lib`; copy the contents of `vst3`, `clap` and `lv2` there t
 manifest are on the [release page](https://github.com/MistaMin/BlueChannel/releases/tag/v1.1.1).
 
 Not in 1.1: a standalone application, and LV2 and AAX on Windows. HQ mode is in the macOS
-build only up to 1.1.1; the next version has it on Linux too. The Windows
+build only up to 1.1.1; the next version has it on Linux and Windows too. The Windows
 and Linux builds were built and tested by machine and have not been opened in a host by a person. For the
 missing platforms and formats, [1.0.0](https://github.com/MistaMin/BlueChannel/releases/tag/v1.0.0)
 stays available.
