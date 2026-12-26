@@ -103,15 +103,19 @@ inline double highPassMinHz() { return kHighPassConstant / (kFilterPotMax + 620.
 inline double highPassMaxHz() { return kHighPassConstant / 620.0; }
 
 // Shelves: 4-position switch + range button -> circuit position (see kShelves).
+// The index has a name of its own: written inside the brackets, GCC 10 and 11 read it after its end of life and
+// took the first position for every setting.
 inline int lowShelfPosition(int sw, bool high)
 {
     static constexpr int lo[] = { 6, 1, 3, 5 }, hi[] = { 0, 2, 4, 7 };
-    return (high ? hi : lo)[std::clamp(sw, 0, 3)];
+    const int i = std::clamp(sw, 0, 3);
+    return (high ? hi : lo)[i];
 }
 inline int highShelfPosition(int sw, bool high)
 {
     static constexpr int lo[] = { 6, 0, 2, 4 }, hi[] = { 7, 1, 3, 5 };
-    return (high ? hi : lo)[std::clamp(sw, 0, 3)];
+    const int i = std::clamp(sw, 0, 3);
+    return (high ? hi : lo)[i];
 }
 inline double lowShelfPot(double db) { return positionFor(kLowShelfDb, db); }
 inline double highShelfPot(double db) { return positionFor(kHighShelfDb, db); }

@@ -12,6 +12,10 @@
   "HQ failed: 16x Standard used" until the next export.
 - Fixed: HQ Mode failed on every stereo track, on macOS too. The two channels are now solved apart, each as a mono
   one is. A compressor or gate with Stereo Link on is not solved: that export is Standard at 16x.
+- Fixed: in Linux builds made with GCC 10 or 11 (the build jobs of 1.0.0 and 1.1.1 ran on Ubuntu 22.04, which
+  has GCC 11) the LF and HF shelf frequency switches stayed at their first position in the low range: Standard mode
+  too. These compilers get that table look-up wrong; it is written differently now, and the model test checks
+  every position.
 
 ## 1.1.1
 
