@@ -97,6 +97,26 @@ void read(const float* v, Controls& c)
     c.mute = b(mute);
     c.link = b(link);
 }
+
+// The measurements since the last call.
+void take(Telemetry& t, BcTelemetry* out)
+{
+    const auto r = std::memory_order_relaxed;
+    for (int ch = 0; ch < 2; ++ch)
+    {
+        out->inputPeak[ch] = t.inputPeak[ch].exchange(0.0f, r);
+        out->outputPeak[ch] = t.outputPeak[ch].exchange(0.0f, r);
+        out->inputSquare[ch] = t.inputSquare[ch].load(r);
+        out->outputSquare[ch] = t.outputSquare[ch].load(r);
+    }
+    out->compGr = t.compGr.exchange(0.0f, r);
+    out->gateGr = t.gateGr.exchange(0.0f, r);
+    out->limiterGr = t.limiterGr.exchange(0.0f, r);
+    out->deessLed = t.deessLed.exchange(0.0f, r);
+    out->overload = t.overload.exchange(false, r) ? 1 : 0;
+    out->activeFactor = t.activeFactor.load(r);
+    out->rendering = t.rendering.load(r) ? 1 : 0;
+}
 } // namespace
 
 // The same computation as DigitalEqGraph::refresh in the JUCE build (tag v1.0.0).
@@ -122,7 +142,11 @@ struct BcEngine
     Controls controls;
     bluechannel::hq::Renderer hq;
     std::array<std::vector<double>, 2> hqAudio, hqKey;
+    // While the solver runs, the Standard engine follows it on a copy, ready to take over.
+    std::array<std::vector<float>, 2> standard;
+    Telemetry hqTelemetry;
     bool previousHQ = false, previousOffline = false;
+    bool hqFailed = false; // since the last offline pass began; shown until the next one, or until HQ is turned off
     int maxBlock = 512;
 };
 
@@ -145,6 +169,8 @@ int bc_prepare(BcEngine* e, double sampleRate, int maxBlock, int channels)
         e->hq.prepare(sampleRate, e->maxBlock, std::clamp(channels, 1, 2));
         for (auto& b : e->hqAudio) b.assign(size_t(e->maxBlock), 0);
         for (auto& b : e->hqKey) b.assign(size_t(e->maxBlock), 0);
+        if (bluechannel::hq::Renderer::compiled())
+            for (auto& b : e->standard) b.assign(size_t(e->maxBlock), 0);
         e->previousHQ = e->previousOffline = false;
         return 1;
     }
@@ -167,16 +193,16 @@ void bc_process(BcEngine* e, float* const* io, int channels, int frames, const f
     const int playback = int(std::lround(values[oversampling])), offlineStages = int(std::lround(values[offlineOversampling])) - 1;
     channels = std::min(channels, e->engine.numChannels());
 
-    // HQ arms on the parameter and solves only while the host reports offline rendering; a block the
-    // solver cannot produce is muted. A build without the solver renders at the best quality it has,
-    // Standard at 16x.
+    // HQ arms on the parameter and solves only while the host reports offline rendering. What the
+    // solver cannot produce, or a build without it, is Standard at 16x: the best there is, never silence.
     const bool isOffline = offline != 0, wantHQ = values[hq] > 0.5f;
-    e->engine.setOversampling(playback, wantHQ && !H::compiled() ? Engine::kMaxStages : offlineStages);
+    e->engine.setOversampling(playback, wantHQ ? Engine::kMaxStages : offlineStages);
     if (wantHQ != e->previousHQ || (isOffline && !e->previousOffline)) e->hq.restart();
+    if (!wantHQ || (isOffline && !e->previousOffline)) e->hqFailed = false;
     e->previousHQ = wantHQ;
     e->previousOffline = isOffline;
     const bool solve = wantHQ && isOffline && H::compiled();
-    int status = wantHQ ? (H::compiled() ? H::Armed : H::Unavailable) : H::Idle;
+    int status = !wantHQ ? H::Idle : !H::compiled() ? H::Unavailable : e->hqFailed ? H::Failed : H::Armed;
 
     // Hosts may call with more frames than announced: process in prepared-size chunks.
     for (int start = 0; start < frames; start += e->maxBlock)
@@ -195,34 +221,26 @@ void bc_process(BcEngine* e, float* const* io, int channels, int frames, const f
             for (int i = 0; i < len; ++i)
             {
                 audio[ch][i] = double(chunk[ch][i]);
+                e->standard[size_t(ch)][size_t(i)] = chunk[ch][i];
                 e->hqKey[size_t(ch)][size_t(i)] = keyChannels > 0 ? double(keys[keyChannels > 1 ? ch : 0][i]) : 0;
             }
+        float* standard[2] = { e->standard[0].data(), e->standard[1].data() };
+        e->engine.process<float>(standard, channels, len, keyChannels > 0 ? keys : nullptr, keyChannels, e->controls, true);
         const int stages = offlineStages < 0 ? playback : offlineStages;
         bool ok = false;
-        try { ok = e->hq.render(audio, len, hkeys, keyChannels, e->controls, 1 << std::clamp(stages, 0, 4), e->engine.telemetry); }
+        try { ok = e->hq.render(audio, len, hkeys, keyChannels, e->controls, 1 << std::clamp(stages, 0, 4), e->hqTelemetry); }
         catch (...) { ok = false; }
         status = ok ? H::Solving : H::Failed;
+        e->hqFailed = e->hqFailed || !ok;
         for (int ch = 0; ch < channels; ++ch)
-            for (int i = 0; i < len; ++i) chunk[ch][i] = ok ? float(audio[ch][i]) : 0.0f;
+            for (int i = 0; i < len; ++i) chunk[ch][i] = ok ? float(audio[ch][i]) : standard[ch][i];
     }
     out->hqStatus = status;
 
-    auto& t = e->engine.telemetry;
-    const auto r = std::memory_order_relaxed;
-    for (int ch = 0; ch < 2; ++ch)
-    {
-        out->inputPeak[ch] = t.inputPeak[ch].exchange(0.0f, r);
-        out->outputPeak[ch] = t.outputPeak[ch].exchange(0.0f, r);
-        out->inputSquare[ch] = t.inputSquare[ch].load(r);
-        out->outputSquare[ch] = t.outputSquare[ch].load(r);
-    }
-    out->compGr = t.compGr.exchange(0.0f, r);
-    out->gateGr = t.gateGr.exchange(0.0f, r);
-    out->limiterGr = t.limiterGr.exchange(0.0f, r);
-    out->deessLed = t.deessLed.exchange(0.0f, r);
-    out->overload = t.overload.exchange(false, r) ? 1 : 0;
-    out->activeFactor = t.activeFactor.load(r);
-    out->rendering = t.rendering.load(r) ? 1 : 0;
+    // Both are taken, so that neither holds old peaks; what was heard is taken last.
+    const bool solved = status == H::Solving;
+    if (solve) take(solved ? e->engine.telemetry : e->hqTelemetry, out);
+    take(solved ? e->hqTelemetry : e->engine.telemetry, out);
 }
 
 BcEqView* bc_eq_create(void)

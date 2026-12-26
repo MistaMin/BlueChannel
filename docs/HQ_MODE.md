@@ -45,9 +45,10 @@ minimum. The circuit solver also chooses smaller steps when its convergence/erro
 The configured Newton tolerances are reltol 1e-5, abstol 1e-12 A and vntol 1e-6 V, Gear integration order at
 most 2, and a 1 TΩ numerical shunt. These settings are finite numerical tolerances, not an exact solution.
 
-If a component solve fails, HQ mutes that offline block and subsequent blocks, and displays **HQ failed:
-render muted**. There is no automatic substitution of Standard audio. Reset or start a new offline pass to
-retry.
+If a component solve fails, that offline block and subsequent blocks are Standard at 16x, which has followed
+the solve from the start of the pass, and the status reads **HQ failed: 16x Standard used** until the next
+offline pass or until HQ is turned off. (A VST3 shows it only during the export where the host restarts the
+plug-in afterwards, as REAPER does.) Reset or start a new offline pass to retry.
 
 A build without the optional solver exports Standard at 16x while HQ is on. Its Offline selector has no HQ
 entry, and the status reads **HQ unavailable: exports use 16x**. The `hq` value stays in the project, for a

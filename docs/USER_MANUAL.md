@@ -162,9 +162,10 @@ and **Overview** to return to the graphs. **Analogue** returns to the main panel
 Select the final **HQ** lamp in the analogue **Offline** selector to arm the full component solver
 for non-realtime export. Digital has the same HQ key in its Offline row on All Controls, with a
 header indicator lamp. Selecting a normal Offline factor disarms HQ. Playback
-uses Standard. Full HQ can be vastly slower than real time; try a short selection first. A failed solve
-mutes export and marks it failed. HQ solves mono instances: on a stereo track the solve fails and the
-export is muted with "HQ failed". See [HQ mode](HQ_MODE.md) for scope and limits.
+uses Standard. Full HQ can be vastly slower than real time; try a short selection first. Where
+a solve fails, the rest of the export is Standard at 16x and the panel reads "HQ failed: 16x Standard used".
+HQ solves mono instances: on a stereo track the solve fails at once and the whole export is Standard at 16x.
+See [HQ mode](HQ_MODE.md) for scope and limits.
 
 The Windows and Linux builds have no HQ mode and do not offer it. A project saved on macOS with HQ on
 exports there with Standard at 16x, the panel reads "HQ unavailable: exports use 16x", and the project

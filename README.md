@@ -53,7 +53,7 @@ See the [User Guide](docs/USER_MANUAL.md), [HQ mode](docs/HQ_MODE.md), the
 ([1.1.0](docs/RELEASE_1.1.0.md), [1.0](docs/RELEASE_1.0.0.md)).
 
 **Offline HQ is experimental and can be extremely slow.** Begin with a millisecond-scale selection.
-A failure mutes export and displays its status; playback remains Standard. Long solves retain probe
+A failed solve is replaced by Standard at 16x and displays its status; playback remains Standard. Long solves retain probe
 history and grow in memory. Full-solve estimates do not turn estimated parts into measured hardware.
 Listening acceptance, multi-instance DAW checks and long-render validation remain open. See
 [measurements and limits](docs/MEASUREMENTS.md).

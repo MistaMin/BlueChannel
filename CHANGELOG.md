@@ -5,6 +5,8 @@
 - Fixed: with HQ on, a build without the solver (Linux, Windows) exported silence, also from a project saved
   on macOS. It now exports with Standard at 16x and says so. The editor there no longer offers HQ, and the
   project keeps its HQ setting.
+- A failed HQ solve no longer mutes the export: the rest of it is Standard at 16x, and the panel reads
+  "HQ failed: 16x Standard used" until the next export. On a stereo track that is the whole export.
 
 ## 1.1.1
 

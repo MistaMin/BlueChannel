@@ -11,6 +11,9 @@ Keep the existing Standard engine for playback; run HQ only under the host's non
 component states through host blocks and implement controls as live circuit controls. A failed HQ render
 must be visibly failed and muted, never silently rendered through Standard.
 
+Amended 2026-12-26: a failed HQ render, and an HQ render in a build without the solver, is Standard at 16x
+instead of silence. It is still visibly marked: the editor's status names what was used.
+
 Include the reference audio nonlinear devices and finite amplifier macros. Solve the estimated transformer
 flux law implicitly with the finite driver and feedback. Preserve the product's digital detector design.
 Do not claim complete internal amplifier silicon, supply startup, measured hysteresis or hardware accuracy
