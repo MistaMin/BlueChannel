@@ -19,6 +19,6 @@ jobs:
         run: |
           cmake -S . -B build/asan -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \
             -DCMAKE_CXX_FLAGS="-fsanitize=address -fno-omit-frame-pointer"
-          cmake --build build/asan --target BlueChannelStageTest BlueChannelModelTest --parallel 2
+          cmake --build build/asan --target BlueChannelStageTest BlueChannelModelTest BlueChannelHQLoaderTest --parallel 2
       - name: Run engine tests with AddressSanitizer
         run: ctest --test-dir build/asan --output-on-failure

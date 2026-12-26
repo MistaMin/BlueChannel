@@ -36,10 +36,13 @@ cargo test
 cargo test --release --test soak -- --ignored   # 24 seeds and the strict fuzz, about ten minutes
 cargo test --release --features count-cpp-new --test conformance   # the allocation check with the C++ model counted too
 cargo test --release --features hq --test hq # HQ Mode with the solver; needs a shared ngspice library
-scripts/build.sh --hq                        # universal CLAP, LV2, VST3, AU, AAX and the app, in dist/
+scripts/build.sh --hq                        # macOS: universal CLAP, LV2, VST3, AU, AAX and the app, in dist/
+scripts/build_linux.sh --hq                  # Linux: CLAP, LV2 and VST3, in dist/
 ```
 
 Version 1.1.0 was built with OpenPluginSDK `ded6d8d` and GoodLookin DRI 0.2.1; version 1.1.1 is built with OpenPluginSDK `247999b`, which has GoodLookin DRI in its tree. The Windows plug-ins (CLAP and VST3, no HQ Mode) and their installer are built by `../.github/workflows/windows.yml` with the SDK's `scripts/windows/build_plugin.ps1`.
+
+The shared ngspice library is built by `../tools/build_hq_simulator_macos.sh` and `../tools/build_hq_simulator_linux.sh`. A plug-in looks for it beside its binary, then in the folder `Blue Channel HQ` beside it (the CLAP, one file on Linux), and loads a private copy for each instance. Where it is missing, HQ is not offered and an export with HQ on is Standard at 16x. `../tests/hq_loader` tests this with a stand-in for the library.
 
 `scripts/build.sh --help` lists the options and the variables that say where the VST3, Audio Unit and AAX SDKs and ngspice are. Nothing is installed and nothing is signed beyond ad hoc. The bundles carry the release's ids: installing them replaces the JUCE release in every host.
 

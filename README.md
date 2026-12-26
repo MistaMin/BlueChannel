@@ -38,10 +38,12 @@ The downloads are offline until a new version is ready; the links in this sectio
 The macOS installer offers **VST3, Audio Unit, CLAP, LV2 and AAX**, all freeware. It is signed with a
 Developer ID and notarised by Apple, and the AAX plug-in is signed with PACE Eden for Pro Tools. The
 Windows installer offers **VST3 and CLAP** and is not code signed. The Linux tarball holds **VST3, CLAP
-and LV2** under `usr/lib`; copy them to `~/.vst3`, `~/.clap` and `~/.lv2`. Checksums, the manual as a PDF and the
+and LV2** under `usr/lib`; copy the contents of `vst3`, `clap` and `lv2` there to `~/.vst3`, `~/.clap` and
+`~/.lv2`. Checksums, the manual as a PDF and the
 manifest are on the [release page](https://github.com/MistaMin/BlueChannel/releases/tag/v1.1.1).
 
-Not in 1.1: a standalone application, and LV2 and AAX on Windows. HQ mode is macOS only. The Windows
+Not in 1.1: a standalone application, and LV2 and AAX on Windows. HQ mode is in the macOS
+build only up to 1.1.1; the next version has it on Linux too. The Windows
 and Linux builds were built and tested by machine and have not been opened in a host by a person. For the
 missing platforms and formats, [1.0.0](https://github.com/MistaMin/BlueChannel/releases/tag/v1.0.0)
 stays available.

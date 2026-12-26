@@ -169,7 +169,7 @@ int bc_prepare(BcEngine* e, double sampleRate, int maxBlock, int channels)
         e->hq.prepare(sampleRate, e->maxBlock, std::clamp(channels, 1, 2));
         for (auto& b : e->hqAudio) b.assign(size_t(e->maxBlock), 0);
         for (auto& b : e->hqKey) b.assign(size_t(e->maxBlock), 0);
-        if (bluechannel::hq::Renderer::compiled())
+        if (bluechannel::hq::Renderer::available())
             for (auto& b : e->standard) b.assign(size_t(e->maxBlock), 0);
         e->previousHQ = e->previousOffline = false;
         return 1;
@@ -179,7 +179,7 @@ int bc_prepare(BcEngine* e, double sampleRate, int maxBlock, int channels)
 
 void bc_reset(BcEngine* e) { e->engine.reset(); e->hq.restart(); }
 
-int bc_hq_compiled(void) { return bluechannel::hq::Renderer::compiled() ? 1 : 0; }
+int bc_hq_available(void) { return bluechannel::hq::Renderer::available() ? 1 : 0; }
 
 const char* bc_hq_error(BcEngine* e) { return e->hq.error(); }
 
@@ -201,8 +201,8 @@ void bc_process(BcEngine* e, float* const* io, int channels, int frames, const f
     if (!wantHQ || (isOffline && !e->previousOffline)) e->hqFailed = false;
     e->previousHQ = wantHQ;
     e->previousOffline = isOffline;
-    const bool solve = wantHQ && isOffline && H::compiled();
-    int status = !wantHQ ? H::Idle : !H::compiled() ? H::Unavailable : e->hqFailed ? H::Failed : H::Armed;
+    const bool solve = wantHQ && isOffline && H::available();
+    int status = !wantHQ ? H::Idle : !H::available() ? H::Unavailable : e->hqFailed ? H::Failed : H::Armed;
 
     // Hosts may call with more frames than announced: process in prepared-size chunks.
     for (int start = 0; start < frames; start += e->maxBlock)

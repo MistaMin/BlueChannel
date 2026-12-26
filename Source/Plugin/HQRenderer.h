@@ -20,6 +20,8 @@ public:
     bool render(double* const* io, int frames, const double* const* key, int keyChannels,
                 const model::Controls&, int factor, model::Telemetry&);
     static bool compiled();
+    // Whether the solver is in the build and its library is there. The first call looks for the file: not realtime.
+    static bool available();
     const char* error() const;
 private:
     struct Impl;

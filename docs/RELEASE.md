@@ -6,6 +6,7 @@
 |---|---|---|
 | macOS 11+ (arm64 + x86_64) | VST3, AU, CLAP, LV2, AAX | signed and notarised `.pkg` |
 | Windows 10+ x64 | VST3, CLAP | Inno Setup installer (`-setup.exe`) |
+| Linux x86_64 (glibc 2.35+) | VST3, CLAP, LV2 | tarball |
 
 ## Steps
 
@@ -17,7 +18,10 @@
    sign the AAX bundle with PACE Eden (`wraptool sign`, then re-sign with the hardened runtime and run
    `wraptool verify`), build and sign the package, notarise and staple it. The AAX SDK is an external
    proprietary dependency and is never committed.
-4. Windows: `.github/workflows/windows.yml` builds, tests and packages on a pushed tag or branch.
+4. Windows and Linux: `.github/workflows/windows.yml` and `linux.yml` build, test and package on a pushed
+   tag or branch. They need the circuit files, which are not in the public repository.
+   The Linux run also makes the source archive of the HQ solver (`NGSPICE_SOURCE_NOTICE.txt`): publish it with
+   the packages of every platform.
 5. Checksums are computed last, after stapling.
 6. Inspect the payload (`pkgutil --payload-files`) and run `tools/audit_release.py`.
 7. Tag `v<version>`, push the tag, upload the packages, checksums and manifest, and verify the remote digests.

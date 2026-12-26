@@ -17,18 +17,24 @@ fn main() {
     println!("cargo:rerun-if-env-changed=BLUECHANNEL_NGSPICE_INCLUDE");
     println!("cargo:rerun-if-env-changed=BLUECHANNEL_NGSPICE_LIBRARY");
     if env::var_os("CARGO_FEATURE_HQ").is_some() {
-        let include = env::var("BLUECHANNEL_NGSPICE_INCLUDE").unwrap_or_else(|_| "/opt/homebrew/include".into());
-        let library = env::var("BLUECHANNEL_NGSPICE_LIBRARY").unwrap_or_else(|_| "/opt/homebrew/lib/libngspice.dylib".into());
+        // The defaults are Homebrew's on macOS and what tools/build_hq_simulator_*.sh makes elsewhere.
+        let (os, arch) = (env::var("CARGO_CFG_TARGET_OS").unwrap_or_default(), env::var("CARGO_CFG_TARGET_ARCH").unwrap_or_default());
+        let (prefix, file) = match os.as_str() {
+            "macos" => ("/opt/homebrew".to_string(), "libngspice.dylib"),
+            _ => (format!("{manifest}/../build/deps/ngspice-{os}-{arch}"), "libngspice.so"),
+        };
+        let include = env::var("BLUECHANNEL_NGSPICE_INCLUDE").unwrap_or_else(|_| format!("{prefix}/include"));
+        let library = env::var("BLUECHANNEL_NGSPICE_LIBRARY").unwrap_or_else(|_| format!("{prefix}/lib/{file}"));
         assert!(std::path::Path::new(&include).join("ngspice/sharedspice.h").is_file(), "feature hq: no ngspice/sharedspice.h in {include} (set BLUECHANNEL_NGSPICE_INCLUDE)");
         assert!(std::path::Path::new(&library).is_file(), "feature hq: no shared ngspice library at {library} (set BLUECHANNEL_NGSPICE_LIBRARY)");
         let name = std::path::Path::new(&library).file_name().unwrap().to_string_lossy().into_owned();
         build.include(&include);
         build.define("BLUECHANNEL_HQ", "1");
         // The solver is looked for beside the plugin binary first, then here. A packaged build
-        // (scripts/build.sh sets BLUECHANNEL_HQ_PACKAGED) ships it in the bundle and keeps this
-        // machine's path out of the binary.
+        // (scripts/build*.sh set BLUECHANNEL_HQ_PACKAGED) ships it in the bundle, keeps this
+        // machine's path out of the binary and looks nowhere else.
         println!("cargo:rerun-if-env-changed=BLUECHANNEL_HQ_PACKAGED");
-        let fallback = if env::var_os("BLUECHANNEL_HQ_PACKAGED").is_some() { name.clone() } else { library.clone() };
+        let fallback = if env::var_os("BLUECHANNEL_HQ_PACKAGED").is_some() { String::new() } else { library.replace('\\', "/") };
         build.define("BLUECHANNEL_HQ_LIBRARY", format!("\"{fallback}\"").as_str());
         build.define("BLUECHANNEL_HQ_LIBRARY_NAME", format!("\"{name}\"").as_str());
     } else {

@@ -4,24 +4,30 @@ HQ-enabled official builds dynamically load the shared ngspice 47 library.
 Its BSD/MIT/LGPL terms and copyright notices are in Licenses/third-party/ngspice/COPYING.
 These rights are not restricted by the binary freeware terms.
 
-The release includes BlueChannel-1.0.0-ngspice-source.tar.gz, containing the
-unmodified upstream ngspice-47.tar.gz and tools/build_hq_simulator_macos.sh.
+The release includes BlueChannel-<version>-ngspice-source.tar.gz (since 1.0.0), containing the
+unmodified upstream ngspice-47.tar.gz and the build script of every platform of
+that release: tools/build_hq_simulator_macos.sh and _linux.sh.
 Upstream archive SHA-256:
 894e649651f1838a14095e5a5439e7d3aa63e87ede14d283173fda4fcdef675f
 Source URL:
 https://downloads.sourceforge.net/project/ngspice/ng-spice-rework/47/ngspice-47.tar.gz
-Release source:
-https://github.com/MistaMin/BlueChannel/releases/tag/v1.0.0
+Releases:
+https://github.com/MistaMin/BlueChannel/releases
 
 Build options: shared library, CIDER and XSPICE core enabled; OSDI, KLU,
 OpenMP and readline disabled. The default sparse solver is used. Optional
 external code-model modules, including GPL table modules, are not shipped
-or loaded. No upstream source
-patches are applied. The library install ID is set to @rpath/libngspice.0.dylib
-and it is code-signed as part of the release. Both arm64 and x86_64 are built.
+or loaded. No upstream source patches are applied.
+macOS: the library install ID is set to @rpath/libngspice.0.dylib and it is
+code-signed as part of the release. Both arm64 and x86_64 are built.
+Linux: the library exports the ngSpice_* interface only and its soname is
+libngspice-bluechannel.so.
 
-You may rebuild or replace this library under its own licence terms. The
-library is beside each macOS plugin/app executable (inside Contents/MacOS),
-or beside the LV2 binary. Each HQ instance loads a private temporary copy.
-Modified bundles may need to be re-signed locally to satisfy platform code
+You may rebuild or replace this library under its own licence terms: any
+ngspice 47 shared library under the same file name will be loaded. The
+library is beside each plugin/app executable: inside Contents/MacOS on macOS
+(libngspice.dylib), Contents/x86_64-linux of a VST3 (libngspice.so), beside the LV2 binary, and in the folder
+"Blue Channel HQ" beside the CLAP file on Linux.
+Each HQ instance loads a private temporary copy.
+Modified macOS bundles may need to be re-signed locally to satisfy platform code
 validation; this does not limit the licence permissions to modify or debug.

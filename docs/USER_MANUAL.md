@@ -157,7 +157,7 @@ contribute to the white audio curve. Range switches and routing remain independe
 Use **All Controls** for all parameters, including gate, de-esser, blend, listening and oversampling,
 and **Overview** to return to the graphs. **Analogue** returns to the main panel.
 
-## HQ mode (macOS)
+## HQ mode (macOS and Linux)
 
 Select the final **HQ** lamp in the analogue **Offline** selector to arm the full component solver
 for non-realtime export. Digital has the same HQ key in its Offline row on All Controls, with a
@@ -167,9 +167,11 @@ a solve fails, the rest of the export is Standard at 16x and the panel reads "HQ
 HQ solves mono instances: on a stereo track the solve fails at once and the whole export is Standard at 16x.
 See [HQ mode](HQ_MODE.md) for scope and limits.
 
-The Windows and Linux builds have no HQ mode and do not offer it. A project saved on macOS with HQ on
-exports there with Standard at 16x, the panel reads "HQ unavailable: exports use 16x", and the project
-keeps HQ for the next time it is opened on macOS, unless you choose another Offline setting.
+HQ needs the solver library that comes with the plug-in. On Linux it is inside the VST3 and LV2 folders;
+the CLAP is a single file, and its library is in the folder `Blue Channel HQ` beside it, which has to be
+copied along. Without the library, and in the Windows build, the plug-in does not offer HQ: a project that
+has HQ on exports with Standard at 16x, the panel reads "HQ unavailable: exports use 16x", and the project
+keeps HQ for a build that has the solver, unless you choose another Offline setting.
 
 New instances and Init select the Mic preamp at **0 dB**, with trim and output at zero. This is nominal
 unity at 1 kHz with the default Classic input impedance and assumed 150-ohm source. The old near-unity
@@ -199,8 +201,8 @@ ids, in the same order. What differs:
 
 - **macOS 11 or later (Apple Silicon and Intel):** VST3, Audio Unit, CLAP, LV2 and AAX.
 - **Windows 10 or later (x64):** VST3 and CLAP.
-- **Linux (x86_64, glibc 2.35 or later):** VST3, CLAP and LV2, in a tarball; copy them to `~/.vst3`,
-  `~/.clap` and `~/.lv2`. No HQ mode.
+- **Linux (x86_64, glibc 2.35 or later):** VST3, CLAP and LV2, in a tarball; copy the contents of
+  its folders to `~/.vst3`, `~/.clap` and `~/.lv2` (for CLAP, the folder `Blue Channel HQ` too).
 - A standalone application is built from source and is not in the installers.
 - **Licensing:** Blue Channel source code is MIT licensed. The official plugin binaries, including the macOS AAX plugin, are distributed as **freeware**, free of charge for personal or commercial audio production.
 - **Third-party attribution:** The AAX plugin is digitally signed with PACE Eden for Pro Tools compatibility. See [BINARY_LICENSE.txt](../BINARY_LICENSE.txt) and [THIRD_PARTY_LICENSES.md](../THIRD_PARTY_LICENSES.md).

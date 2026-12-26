@@ -186,7 +186,7 @@ pub const OFFLINE_HQ: usize = 6;
 /// The Offline options of this build. HQ is one only where the solver is; without it a project
 /// that has HQ on shows the last of the others, 16x, which is what its exports use.
 fn offline() -> &'static [&'static str] {
-    if Engine::hq_compiled() {
+    if Engine::hq_available() {
         OFFLINE
     } else {
         &OFFLINE[..OFFLINE_HQ]
@@ -359,7 +359,7 @@ fn header(w: &mut Vec<Widget>) {
     add((688.0, 8.0, 38.0, 30.0), Kind::Label { text: "0 VU" });
     add((728.0, 9.0, 170.0, ROW_H), Kind::PropSeg { prop: Prop::VuCal, names: &["+4 dBu", "+18 dBu"] });
     add((912.0, 8.0, 86.0, 30.0), Kind::VuText);
-    if Engine::hq_compiled() {
+    if Engine::hq_available() {
         add((1010.0, 8.0, 60.0, 30.0), Kind::HqLamp);
     }
     add((1122.0, 8.0, 116.0, 30.0), Kind::Button { text: "ANALOGUE", action: Action::Skin(0) });

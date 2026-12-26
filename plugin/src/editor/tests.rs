@@ -199,16 +199,18 @@ fn the_route_keys_and_the_selectors_work_as_on_the_release() {
         e.mouse_up(x + 20.0, y + h * 0.5);
         seen.push((e.values()[ix::OFFLINEOS], e.values()[ix::HQ]));
     }
-    let ends = if Engine::hq_compiled() { [(5.0, 1.0), (0.0, 0.0), (1.0, 0.0)] } else { [(0.0, 0.0), (1.0, 0.0), (2.0, 0.0)] };
+    let ends = if Engine::hq_available() { [(5.0, 1.0), (0.0, 0.0), (1.0, 0.0)] } else { [(0.0, 0.0), (1.0, 0.0), (2.0, 0.0)] };
     assert_eq!(seen[..5], [(1.0, 0.0), (2.0, 0.0), (3.0, 0.0), (4.0, 0.0), (5.0, 0.0)]);
     assert_eq!(seen[5..], ends);
 }
 
 /// A build without the solver does not offer HQ. A project that has it on keeps it until another
 /// Offline setting is chosen, and the editor says what its exports use.
-#[cfg(not(feature = "hq"))]
 #[test]
 fn without_the_solver_hq_is_not_offered_and_the_editor_says_what_is_used() {
+    if Engine::hq_available() {
+        return;
+    }
     for (skin, details, page) in pages() {
         let (mut e, log) = showing(skin, details);
         assert!(!e.widgets.iter().any(|w| matches!(w.kind, Kind::HqLamp)), "{page:?} has an HQ lamp");
@@ -219,7 +221,7 @@ fn without_the_solver_hq_is_not_offered_and_the_editor_says_what_is_used() {
         shared.publish(&Telemetry { hq_status: HqStatus::Unavailable as i32, ..Telemetry::default() }, 2, false);
         e.tick(1.0 / 30.0);
         assert_eq!(e.hq.text(), "HQ unavailable: exports use 16x");
-        assert!(e.tooltips().iter().any(|t| t.text.contains("no HQ solver") && t.text.contains("16x")));
+        assert!(e.tooltips().iter().any(|t| t.text.contains("HQ solver is missing") && t.text.contains("16x")));
         assert_eq!((e.values()[ix::HQ], params_of(&log)), (1.0, vec![]), "{page:?} changed the project");
         let selector = e.widgets.iter().find_map(|w| match w.kind {
             Kind::Step { names, key_w, hq: true, .. } => Some((names, paint::step_rows(w.rect, key_w, names.len()))),

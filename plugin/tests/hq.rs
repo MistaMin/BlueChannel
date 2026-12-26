@@ -56,13 +56,13 @@ fn hq_arms_in_real_time_and_plays_the_standard_engine() {
     let (a, b) = (render(&mut standard, 8), render(&mut armed, 8));
     assert_eq!(a, b, "HQ changes nothing until the host renders offline");
     assert_eq!(standard.hq_status().0, HqStatus::Idle);
-    assert_eq!(armed.hq_status().0, if BlueChannel::hq_compiled() { HqStatus::Armed } else { HqStatus::Unavailable });
+    assert_eq!(armed.hq_status().0, if BlueChannel::hq_available() { HqStatus::Armed } else { HqStatus::Unavailable });
 }
 
 #[cfg(feature = "hq")]
 #[test]
 fn an_offline_hq_render_solves_the_circuit_and_agrees_with_the_standard_engine() {
-    assert!(BlueChannel::hq_compiled());
+    assert!(BlueChannel::hq_available());
     let blocks = 6; // 8 ms: the solver takes about a second per millisecond
     let mut standard = plugin(false, true, 1);
     let mut hq = plugin(true, true, 1);

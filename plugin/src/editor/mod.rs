@@ -777,7 +777,7 @@ impl Editor for BlueEditor {
                 Kind::Route { .. } => "In: the section is in the audio path. Comp, Gate: it filters that key instead of the audio",
                 Kind::SkinKey => "Switch between the analogue panel and the graphical Digital interface (display only)",
                 Kind::Status { .. } if self.hq == HqStatus::Unavailable => {
-                    "This build has no HQ solver, so exports use Standard at 16x. The project keeps HQ for a build that has it, until another Offline setting is chosen here."
+                    "The HQ solver is missing (not in this build, or its library file is gone), so exports use Standard at 16x. The project keeps HQ for a build that has it, until another Offline setting is chosen here."
                 }
                 Kind::HqLamp => "Full component solve is selected through Offline in All Controls. Playback uses Standard.",
                 Kind::EqGraph => "Equaliser response: drag frequency and gain; scroll a mid band for Q",

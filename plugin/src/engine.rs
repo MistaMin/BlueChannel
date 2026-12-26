@@ -45,7 +45,7 @@ extern "C" {
         out: *mut Telemetry,
     );
     fn bc_param_count() -> i32;
-    fn bc_hq_compiled() -> i32;
+    fn bc_hq_available() -> i32;
     fn bc_hq_error(engine: *mut BcEngine) -> *const std::ffi::c_char;
     fn bc_eq_create() -> *mut BcEqView;
     fn bc_eq_destroy(view: *mut BcEqView);
@@ -109,9 +109,10 @@ impl Engine {
         self.prepared = unsafe { bc_prepare(self.raw.as_ptr(), sample_rate, max_block.min(i32::MAX as usize) as i32, channels as i32) } == 1;
     }
 
-    /// Whether the offline component solver is in this build.
-    pub fn hq_compiled() -> bool {
-        unsafe { bc_hq_compiled() == 1 }
+    /// Whether the offline component solver is in this build and its library is there. The first
+    /// call looks for the file; `prepare` makes it.
+    pub fn hq_available() -> bool {
+        unsafe { bc_hq_available() == 1 }
     }
 
     /// Why the last HQ block failed.

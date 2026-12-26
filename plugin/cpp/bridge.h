@@ -34,7 +34,7 @@ void bc_reset(BcEngine*);
 void bc_process(BcEngine*, float* const* io, int channels, int frames, const float* const* key, int keyChannels,
                 const float* values, int offline, BcTelemetry* out);
 int bc_param_count(void);
-int bc_hq_compiled(void);                      // 1 when the offline component solver is in this build
+int bc_hq_available(void);                     // 1 when the offline component solver is in this build and its library is there
 const char* bc_hq_error(BcEngine*);           // why the last HQ block failed; read only while not processing
 
 // The equaliser's analogue response for the editor's graph. Not for the audio thread: it owns its own

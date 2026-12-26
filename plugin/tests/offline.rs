@@ -3,9 +3,7 @@
 //! Offline setting when it is not "Same as playback", on a bank of its own
 //! that starts from the same state at every bounce.
 
-#[cfg(not(feature = "hq"))]
-use blue_channel::HqStatus;
-use blue_channel::BlueChannel;
+use blue_channel::{BlueChannel, HqStatus};
 use openplugin::prelude::*;
 
 fn tone(block: usize) -> Vec<Vec<f32>> {
@@ -59,13 +57,14 @@ fn same_as_playback_renders_offline_exactly_as_it_plays() {
     assert_eq!((b.telemetry().active_factor, b.telemetry().rendering), (2, 0));
 }
 
-/// HQ Mode asks for the component solver. A build without it renders at the best quality it
+/// HQ Mode asks for the component solver. A build without it, or without its library, renders at the best quality it
 /// has, Standard at 16x: the same samples, from the first one on, as with 16x chosen under
 /// Offline, whatever the Playback and Offline settings are.
-#[cfg(not(feature = "hq"))]
 #[test]
 fn without_the_solver_an_hq_render_is_the_standard_engine_at_16x() {
-    assert!(!BlueChannel::hq_compiled());
+    if BlueChannel::hq_available() {
+        return;
+    }
     for playback in 0..5 {
         let mut best = plugin(playback as f32, 5.0);
         best.set_offline(true);
@@ -84,9 +83,11 @@ fn without_the_solver_an_hq_render_is_the_standard_engine_at_16x() {
 
 /// The choice is the project's: a build without the solver keeps it, plays as it does with HQ
 /// off, and goes back to the Offline setting when HQ is turned off.
-#[cfg(not(feature = "hq"))]
 #[test]
 fn without_the_solver_the_hq_choice_stays_in_the_project() {
+    if BlueChannel::hq_available() {
+        return;
+    }
     let mut saved = plugin(1.0, 2.0);
     saved.set_param("hq", 1.0);
     let state = saved.save_state().unwrap();

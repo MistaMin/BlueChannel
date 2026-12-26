@@ -21,6 +21,27 @@ namespace bluechannel::hq
 namespace
 {
 std::string number(double v) { std::ostringstream s; s << std::setprecision(17) << v; return s.str(); }
+#if BLUECHANNEL_HQ
+// The simulator library: beside the plugin binary; in a folder beside it, where the plugin is one file (CLAP on
+// Linux); or where this build was told that it is.
+juce::File solverLibrary()
+{
+    juce::File binary;
+#if JUCE_MAC || JUCE_LINUX
+    Dl_info info {};
+    if (dladdr(reinterpret_cast<void*>(&Renderer::compiled), &info) && info.dli_fname)
+        binary = juce::File(juce::String::fromUTF8(info.dli_fname));
+#endif
+    if (binary.existsAsFile())
+    {
+        const auto folder = binary.getParentDirectory();
+        for (const auto& local : {folder.getChildFile(BLUECHANNEL_HQ_LIBRARY_NAME),
+                                  folder.getChildFile("Blue Channel HQ").getChildFile(BLUECHANNEL_HQ_LIBRARY_NAME)})
+            if (local.existsAsFile()) return local;
+    }
+    return juce::File(BLUECHANNEL_HQ_LIBRARY);
+}
+#endif
 }
 struct Renderer::Impl
 {
@@ -279,16 +300,7 @@ struct Renderer::Impl
     bool openLibrary()
     {
         if (command) return true;
-        juce::File source;
-#if JUCE_MAC || JUCE_LINUX
-        Dl_info info {};
-        if (dladdr(reinterpret_cast<void*>(&Renderer::compiled), &info) && info.dli_fname)
-        {
-            auto local = juce::File(juce::String::fromUTF8(info.dli_fname)).getParentDirectory().getChildFile(BLUECHANNEL_HQ_LIBRARY_NAME);
-            if (local.existsAsFile()) source = local;
-        }
-#endif
-        if (!source.existsAsFile()) source = juce::File(BLUECHANNEL_HQ_LIBRARY);
+        auto source = solverLibrary();
         for (int i=0; i<16 && source.isSymbolicLink(); ++i) source=source.getLinkedTarget();
 #if JUCE_MAC || JUCE_LINUX
         const juce::File temp(juce::SystemStats::getEnvironmentVariable("TMPDIR", "/tmp"));
@@ -376,6 +388,15 @@ struct Renderer::Impl
 Renderer::Renderer() : impl(std::make_unique<Impl>()) {}
 Renderer::~Renderer() = default;
 bool Renderer::compiled() { return BLUECHANNEL_HQ != 0; }
+bool Renderer::available()
+{
+#if BLUECHANNEL_HQ
+    static const bool found = solverLibrary().existsAsFile();
+    return found;
+#else
+    return false;
+#endif
+}
 const char* Renderer::error() const { return impl->failure.c_str(); }
 void Renderer::prepare(double fs, int block, int channels)
 {

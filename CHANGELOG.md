@@ -2,8 +2,11 @@
 
 ## Unreleased
 
-- Fixed: with HQ on, a build without the solver (Linux, Windows) exported silence, also from a project saved
-  on macOS. It now exports with Standard at 16x and says so. The editor there no longer offers HQ, and the
+- HQ Mode on Linux: the CLAP, VST3 and LV2 come with the same ngspice 47 solver as on macOS, built by
+  `tools/build_hq_simulator_linux.sh`. Beside the CLAP file it is in the folder `Blue Channel HQ`.
+- Fixed: with HQ on, a build without the solver (Linux and Windows up to 1.1.1) exported silence, also from
+  a project saved on macOS. Without the solver, or where its library is missing, the export is now Standard at
+  16x and the panel says so. The editor there does not offer HQ, and the
   project keeps its HQ setting.
 - A failed HQ solve no longer mutes the export: the rest of it is Standard at 16x, and the panel reads
   "HQ failed: 16x Standard used" until the next export. On a stereo track that is the whole export.

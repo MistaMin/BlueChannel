@@ -75,9 +75,9 @@ impl BlueChannel {
         self.shared.set_settings(settings);
     }
 
-    /// Whether HQ Mode's offline component solver is in this build.
-    pub fn hq_compiled() -> bool {
-        engine::Engine::hq_compiled()
+    /// Whether HQ Mode's offline component solver is in this build and its library is there.
+    pub fn hq_available() -> bool {
+        engine::Engine::hq_available()
     }
 
     /// HQ Mode's state after the last block, and why it failed if it did.

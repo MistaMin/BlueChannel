@@ -10,8 +10,9 @@ on All Controls; the header lamp indicates its state. Selecting a normal Offline
 The existing `hq` boolean and `offlineos` host choice remain separate for session/automation compatibility;
 HQ retains the selected offline integration factor, with its usual 4x minimum. The status reads **Standard / full HQ on export**
 during playback and **HQ: component solve** during a host non-realtime callback. Hosts that never report
-non-realtime processing continue using Standard. The full solve can take hundreds or thousands of times
-the audio duration; begin with a short selection.
+non-realtime processing continue using Standard. The full solve takes thousands of times
+the audio duration or more (one channel on a 2.0 GHz Core i5-4590T: 17,000 to 42,000 times, five to twelve
+hours for a second of sound; ngspice uses one thread); begin with a very short selection.
 
 The Mic preamp now starts selected at a calibrated **0 dB** detent. A software level correction after
 the mic circuit makes that detent nominally unity input-to-output at 1 kHz (150-ohm source, Classic input
@@ -50,7 +51,7 @@ the solve from the start of the pass, and the status reads **HQ failed: 16x Stan
 offline pass or until HQ is turned off. (A VST3 shows it only during the export where the host restarts the
 plug-in afterwards, as REAPER does.) Reset or start a new offline pass to retry.
 
-A build without the optional solver exports Standard at 16x while HQ is on. Its Offline selector has no HQ
+A build without the optional solver, or whose solver library is missing, exports Standard at 16x while HQ is on. Its Offline selector has no HQ
 entry, and the status reads **HQ unavailable: exports use 16x**. The `hq` value stays in the project, for a
 build that has the solver, until another Offline entry is chosen.
 
@@ -70,7 +71,8 @@ The transient horizon is one hour; a longer continuous pass fails explicitly at 
 The simulator retains saved transient probe history, so memory grows with render length. Long-render
 memory limits, numerical convergence sweeps, listening acceptance and DAW bounce acceptance are still open.
 Release 1.0.0 packages a universal macOS build. Signing, notarisation and validation results are recorded
-with the release artifacts. Windows/Linux HQ packaging is not validated.
+with the release artifacts. On Linux the CLAP and VST3 were checked in REAPER with renders of a few
+milliseconds. Windows HQ packaging is not validated.
 
 ## Build
 
@@ -91,7 +93,10 @@ cmake --build build/release-macos
 ctest --test-dir build/release-macos --output-on-failure
 ```
 
-The package embeds the shared simulator beside each executable and includes its notices. Each offline
+For Linux, run `tools/build_hq_simulator_linux.sh`, then `plugin/scripts/build_linux.sh --hq`.
+
+The package embeds the shared simulator beside each executable (beside a single-file CLAP: in the folder
+`Blue Channel HQ`) and includes its notices. Each offline
 instance loads a private temporary copy. See `NGSPICE_SOURCE_NOTICE.txt` for the corresponding-source
 archive, build options and replacement permissions. No optional external code-model modules are shipped.
 The [shared-library interface](https://ngspice.sourceforge.io/shared.html) documents the callbacks used.
