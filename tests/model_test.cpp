@@ -315,6 +315,30 @@ int main(int argc, char** argv)
         check(v == 5100.0 && std::abs(e - 1.5e-3) < 1e-15 && m == 2.2e6, switched ? "netlist numbers under comma-decimal locale" : "netlist numbers (locale not available)", v);
     }
 
+    // 12. Every position of the shelf frequency switches is another corner: the gain near the corners moves one way.
+    for (const bool low : { true, false })
+        for (const bool high : { false, true })
+        {
+            Engine shelf;
+            shelf.prepare(fs, 512, 1);
+            shelf.setOversampling(1, -1);
+            Controls k = c;
+            k.allEq = true; k.shelfRoute = EqRoute::In;
+            (low ? k.lfDb : k.hfDb) = 12; (low ? k.lfHigh : k.hfHigh) = high;
+            const double f = low ? 200 : 4000;
+            double last = -100, step = 100;
+            for (int sw = 0; sw < 4; ++sw)
+            {
+                (low ? k.lfFreq : k.hfFreq) = low ? sw : 3 - sw;
+                shelf.reset();
+                const double gain = db(analyse(runSine(shelf, k, f, 0.05, 0.3, fs), f, fs, 20).h1 / 0.05);
+                step = std::min(step, gain - last);
+                last = gain;
+            }
+            check(step > 0.1, low ? (high ? "LF switch, high range: smallest step (dB)" : "LF switch, low range: smallest step (dB)")
+                                  : (high ? "HF switch, high range: smallest step (dB)" : "HF switch, low range: smallest step (dB)"), step);
+        }
+
     std::printf("%s (%d failures)\n", failures ? "FAILED" : "PASSED", failures);
     return failures ? 1 : 0;
 }

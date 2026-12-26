@@ -4,6 +4,10 @@
 
 - Fixed: playback and exports at 1x, 4x, 8x or 16x oversampling faded in over the first 10 ms, so a sound at the
   very start was nearly silent. They now start at full level; a change of the oversampling while playing still fades in.
+- Fixed: in Linux builds made with GCC 10 or 11 (the build jobs of 1.0.0 and 1.1.1 ran on Ubuntu 22.04, which
+  has GCC 11) the LF and HF shelf frequency switches stayed at their first position in the low range.
+  These compilers get that table look-up wrong; it is written differently now, and the model test checks
+  every position.
 - Built against OpenPluginSDK `25de1de`. Parameters and saved projects are unchanged.
 - VST3: an offline render starts with the project's settings, and no unprocessed input gets into it.
 - VST3 on Linux: closing the editor while the parameter menu is open no longer crashes REAPER, and Escape no longer
