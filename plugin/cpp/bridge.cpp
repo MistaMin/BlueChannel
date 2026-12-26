@@ -165,16 +165,17 @@ void bc_process(BcEngine* e, float* const* io, int channels, int frames, const f
     using H = bluechannel::hq::Renderer;
     read(values, e->controls);
     const int playback = int(std::lround(values[oversampling])), offlineStages = int(std::lround(values[offlineOversampling])) - 1;
-    e->engine.setOversampling(playback, offlineStages);
     channels = std::min(channels, e->engine.numChannels());
 
-    // The same policy as the JUCE processor: HQ arms on the parameter and solves only while the host
-    // reports offline rendering; a block the solver cannot produce is muted, never passed through.
+    // HQ arms on the parameter and solves only while the host reports offline rendering; a block the
+    // solver cannot produce is muted. A build without the solver renders at the best quality it has,
+    // Standard at 16x.
     const bool isOffline = offline != 0, wantHQ = values[hq] > 0.5f;
+    e->engine.setOversampling(playback, wantHQ && !H::compiled() ? Engine::kMaxStages : offlineStages);
     if (wantHQ != e->previousHQ || (isOffline && !e->previousOffline)) e->hq.restart();
     e->previousHQ = wantHQ;
     e->previousOffline = isOffline;
-    const bool solve = wantHQ && isOffline;
+    const bool solve = wantHQ && isOffline && H::compiled();
     int status = wantHQ ? (H::compiled() ? H::Armed : H::Unavailable) : H::Idle;
 
     // Hosts may call with more frames than announced: process in prepared-size chunks.
@@ -200,7 +201,7 @@ void bc_process(BcEngine* e, float* const* io, int channels, int frames, const f
         bool ok = false;
         try { ok = e->hq.render(audio, len, hkeys, keyChannels, e->controls, 1 << std::clamp(stages, 0, 4), e->engine.telemetry); }
         catch (...) { ok = false; }
-        status = ok ? H::Solving : (H::compiled() ? H::Failed : H::Unavailable);
+        status = ok ? H::Solving : H::Failed;
         for (int ch = 0; ch < channels; ++ch)
             for (int i = 0; i < len; ++i) chunk[ch][i] = ok ? float(audio[ch][i]) : 0.0f;
     }

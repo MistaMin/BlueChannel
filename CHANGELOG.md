@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Fixed: with HQ on, a build without the solver (Linux, Windows) exported silence, also from a project saved
+  on macOS. It now exports with Standard at 16x and says so. The editor there no longer offers HQ, and the
+  project keeps its HQ setting.
+
 ## 1.1.1
 
 See docs/RELEASE_1.1.1.md for what was checked and what was not.

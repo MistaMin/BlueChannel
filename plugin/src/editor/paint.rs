@@ -537,7 +537,7 @@ fn filters_active(v: &[f32; COUNT]) -> bool {
 }
 
 /// The option a step selector or a row of segments shows as chosen.
-fn selected(param: usize, hq: bool, v: &[f32; COUNT], n: usize) -> usize {
+pub fn selected(param: usize, hq: bool, v: &[f32; COUNT], n: usize) -> usize {
     if hq && v[ix::HQ] > 0.5 {
         n - 1
     } else {

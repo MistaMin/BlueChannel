@@ -1,7 +1,6 @@
 //! HQ Mode: the offline component solver. With the `hq` feature the solver is
 //! in the build (`cargo test --features hq --test hq`, which needs a shared
-//! ngspice library); without it the build behaves as the release's builds
-//! without the solver do.
+//! ngspice library). What a build without it renders is in tests/offline.rs.
 
 use blue_channel::{BlueChannel, HqStatus};
 use openplugin::prelude::*;
@@ -25,6 +24,7 @@ fn render(plugin: &mut Fixture, blocks: usize) -> Vec<f32> {
     out
 }
 
+#[cfg(feature = "hq")]
 fn rms(x: &[f32]) -> f32 {
     (x.iter().map(|s| s * s).sum::<f32>() / x.len() as f32).sqrt()
 }
@@ -57,20 +57,6 @@ fn hq_arms_in_real_time_and_plays_the_standard_engine() {
     assert_eq!(a, b, "HQ changes nothing until the host renders offline");
     assert_eq!(standard.hq_status().0, HqStatus::Idle);
     assert_eq!(armed.hq_status().0, if BlueChannel::hq_compiled() { HqStatus::Armed } else { HqStatus::Unavailable });
-}
-
-#[cfg(not(feature = "hq"))]
-#[test]
-fn without_the_solver_an_offline_hq_render_is_muted_and_says_so() {
-    assert!(!BlueChannel::hq_compiled());
-    let mut p = plugin(true, true, 2);
-    let out = render(&mut p, 4);
-    assert!(out.iter().all(|s| *s == 0.0));
-    assert_eq!(p.hq_status().0, HqStatus::Unavailable);
-    assert_eq!(HqStatus::Unavailable.text(), "Offline HQ unavailable");
-    // Turning HQ off again renders normally.
-    p.plugin.set_param("hq", 0.0);
-    assert!(rms(&render(&mut p, 4)) > 0.01);
 }
 
 #[cfg(feature = "hq")]

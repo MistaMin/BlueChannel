@@ -10,6 +10,7 @@
 
 use openplugin::dri::goodlookindri::design::{self, Item};
 
+use crate::engine::Engine;
 use crate::params::index as ix;
 
 /// (x, y, w, h) in panel units.
@@ -115,7 +116,7 @@ pub enum Kind {
     /// In / Comp / Gate keys on a four-state routing parameter.
     Route { param: usize },
     /// One key steps through the options, a column of lamps shows the current one.
-    /// `hq` adds the HQ parameter as a last option (the Offline selector).
+    /// `hq` adds the HQ parameter (the Offline selector), a last option where the solver is in the build.
     Step { param: usize, label: &'static str, names: &'static [&'static str], led: u32, on_section: bool, key_w: f32, hq: bool },
     /// The same for an editor setting.
     PropStep { prop: Prop, label: &'static str, names: &'static [&'static str] },
@@ -179,6 +180,19 @@ const COMP_TYPES: &[&str] = &["VCA", "Comp", "Lim"];
 const DYN_POSITIONS: &[&str] = &["Post-EQ", "Pre-EQ"];
 const FACTORS: &[&str] = &["1x", "2x", "4x", "8x", "16x"];
 const OFFLINE: &[&str] = &["Same", "1x", "2x", "4x", "8x", "16x", "HQ"];
+/// The place of HQ in `OFFLINE`.
+pub const OFFLINE_HQ: usize = 6;
+
+/// The Offline options of this build. HQ is one only where the solver is; without it a project
+/// that has HQ on shows the last of the others, 16x, which is what its exports use.
+fn offline() -> &'static [&'static str] {
+    if Engine::hq_compiled() {
+        OFFLINE
+    } else {
+        &OFFLINE[..OFFLINE_HQ]
+    }
+}
+
 const ROUTES: &[&str] = &["Out", "In", "Comp", "Gate"];
 const LOW_SHELVES: &[&str] = &["20/33", "56/95", "160/270", "460/655"];
 const HIGH_SHELVES: &[&str] = &["1.5/2.2k", "3.3/4.7k", "6.8/10k", "15/18k"];
@@ -330,7 +344,7 @@ fn analogue(source: usize) -> Vec<Widget> {
     add((1328.0, 290.0, 52.0, 34.0), key(ix::MUTE, "Mute", LED_RED, true));
 
     add((1400.0, 236.0, 150.0, 74.0), Kind::Step { param: ix::OVERSAMPLING, label: "Oversample", names: FACTORS, led: LED_RED, on_section: false, key_w: 58.0, hq: false });
-    add((1400.0, 316.0, 150.0, 98.0), Kind::Step { param: ix::OFFLINEOS, label: "Offline", names: OFFLINE, led: LED_AMBER, on_section: false, key_w: 58.0, hq: true });
+    add((1400.0, 316.0, 150.0, 98.0), Kind::Step { param: ix::OFFLINEOS, label: "Offline", names: offline(), led: LED_AMBER, on_section: false, key_w: 58.0, hq: true });
     add((1400.0, 408.0, 58.0, 34.0), Kind::SkinKey);
     w
 }
@@ -345,7 +359,9 @@ fn header(w: &mut Vec<Widget>) {
     add((688.0, 8.0, 38.0, 30.0), Kind::Label { text: "0 VU" });
     add((728.0, 9.0, 170.0, ROW_H), Kind::PropSeg { prop: Prop::VuCal, names: &["+4 dBu", "+18 dBu"] });
     add((912.0, 8.0, 86.0, 30.0), Kind::VuText);
-    add((1010.0, 8.0, 60.0, 30.0), Kind::HqLamp);
+    if Engine::hq_compiled() {
+        add((1010.0, 8.0, 60.0, 30.0), Kind::HqLamp);
+    }
     add((1122.0, 8.0, 116.0, 30.0), Kind::Button { text: "ANALOGUE", action: Action::Skin(0) });
     add((14.0, 874.0, 1222.0, 20.0), Kind::Status { size: SMALL, colour: 0xffe2c887, centre: false });
 }
@@ -499,7 +515,7 @@ fn controls(source: usize) -> Vec<Widget> {
     // Processing.
     let (x, width) = whole(7);
     put(seg(ix::OVERSAMPLING, "Playback", FACTORS, x, row(7, 0), width));
-    put(((x, row(7, 1), width, ROW_H), Kind::Seg { param: ix::OFFLINEOS, name: "Offline", names: OFFLINE, hq: true }));
+    put(((x, row(7, 1), width, ROW_H), Kind::Seg { param: ix::OFFLINEOS, name: "Offline", names: offline(), hq: true }));
     put(((x, row(7, 2), width, ROW_H), Kind::Label { text: "Circuit model at every factor" }));
     put(toggle(ix::BYPASS, "BYPASS", x, row(7, 4), width));
 

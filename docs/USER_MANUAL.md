@@ -164,8 +164,11 @@ for non-realtime export. Digital has the same HQ key in its Offline row on All C
 header indicator lamp. Selecting a normal Offline factor disarms HQ. Playback
 uses Standard. Full HQ can be vastly slower than real time; try a short selection first. A failed solve
 mutes export and marks it failed. HQ solves mono instances: on a stereo track the solve fails and the
-export is muted with "HQ failed". The Windows build has no HQ mode. See [HQ mode](HQ_MODE.md) for scope
-and limits.
+export is muted with "HQ failed". See [HQ mode](HQ_MODE.md) for scope and limits.
+
+The Windows and Linux builds have no HQ mode and do not offer it. A project saved on macOS with HQ on
+exports there with Standard at 16x, the panel reads "HQ unavailable: exports use 16x", and the project
+keeps HQ for the next time it is opened on macOS, unless you choose another Offline setting.
 
 New instances and Init select the Mic preamp at **0 dB**, with trim and output at zero. This is nominal
 unity at 1 kHz with the default Classic input impedance and assumed 150-ohm source. The old near-unity

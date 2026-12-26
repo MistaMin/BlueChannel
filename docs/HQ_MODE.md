@@ -47,7 +47,11 @@ most 2, and a 1 TΩ numerical shunt. These settings are finite numerical toleran
 
 If a component solve fails, HQ mutes that offline block and subsequent blocks, and displays **HQ failed:
 render muted**. There is no automatic substitution of Standard audio. Reset or start a new offline pass to
-retry. A build without the optional solver reports HQ unavailable and likewise mutes an attempted HQ export.
+retry.
+
+A build without the optional solver exports Standard at 16x while HQ is on. Its Offline selector has no HQ
+entry, and the status reads **HQ unavailable: exports use 16x**. The `hq` value stays in the project, for a
+build that has the solver, until another Offline entry is chosen.
 
 ## Model limits
 
@@ -71,8 +75,8 @@ with the release artifacts. Windows/Linux HQ packaging is not validated.
 
 The numerical model is `Source/Circuit/HQAudioCircuit.h`, which is not part of the public repository. A build
 does not read private reference documents, diagrams or extraction tools. Install shared ngspice headers
-and a library, then configure `-DBLUECHANNEL_HQ=ON`. Standard-only builds can leave this option off; their
-HQ status reports unavailable if an HQ export is attempted.
+and a library, then configure `-DBLUECHANNEL_HQ=ON`. Standard-only builds can leave this option off; they
+export Standard at 16x where a project has HQ on.
 
 For the universal macOS release, run `tools/build_hq_simulator_macos.sh`, then configure:
 
