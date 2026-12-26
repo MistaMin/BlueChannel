@@ -366,7 +366,6 @@ struct Renderer::Impl
                 std::string str(seed); auto equal=str.find('=');
                 deck += ".nodeset v("+prefix+"."+str.substr(0,equal)+")="+str.substr(equal+1)+"\n";
             }
-            deck += ".save v("+prefix+".outp) v("+prefix+".outn) v("+prefix+".inputtap) v("+prefix+".compkey) v("+prefix+".gatekey) v("+prefix+".xdeess.filter_out) v("+prefix+".faded) v("+prefix+".xlimit.xopt4.state) v("+prefix+".xdeess.xopt2.state)\n";
         }
         deck += ".options gmin=1e-12 rshunt=1e12 reltol=1e-5 abstol=1e-12 vntol=1e-6 method=gear maxord=2 itl1=1000 itl4=100\n.end\n";
         juce::StringArray lines;
@@ -486,6 +485,10 @@ bool Renderer::solve(Impl& s, double* const* io, int n, const double* const* key
     {
         // Minimum 4x integration; higher offline settings tighten the maximum adaptive step.
         const double dt=1/s.fs;
+        // data() gets every node at every step; ngspice itself keeps the last step only. Otherwise it reserves storage
+        // for the announced hour, 5 GB for each of 1200 nodes at 4x, which Windows does not grant. "delete all" above
+        // deletes this setting too, so it is not a line of the deck.
+        s.send("save none");
         s.send("tran "+number(dt)+" 3600 0 "+number(dt));
         s.running=true;
     }

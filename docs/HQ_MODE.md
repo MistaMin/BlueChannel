@@ -72,8 +72,8 @@ component tolerance/noise, omitted inserts/converters and other unmodelled hardw
 Amplifiers remain nonlinear macros, not transistor-level reconstructions of their internal silicon.
 
 The transient horizon is one hour; a longer continuous pass fails explicitly at that boundary.
-The simulator retains saved transient probe history, so memory grows with render length. Long-render
-memory limits, numerical convergence sweeps, listening acceptance and DAW bounce acceptance are still open.
+The simulator keeps the last solved step only, not a history of the render. Long renders, numerical
+convergence sweeps, listening acceptance and DAW bounce acceptance are still open.
 Release 1.0.0 packages a universal macOS build. Signing, notarisation and validation results are recorded
 with the release artifacts. On Linux the CLAP and VST3 were checked in REAPER with renders of a few
 milliseconds. Windows HQ packaging is not validated.
