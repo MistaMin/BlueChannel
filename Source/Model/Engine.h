@@ -104,7 +104,7 @@ public:
         if (bank.stages != wantStages)
         {
             selectStages(bank, wantStages);
-            if (!useRender) fadeLeft = int(0.01 * fs);
+            if (!useRender && smoothedValid) fadeLeft = int(0.01 * fs);   // the first block after a start has nothing to fade from
         }
         telemetry.rendering.store(useRender, std::memory_order_relaxed);
         telemetry.activeFactor.store(1 << bank.stages, std::memory_order_relaxed);
