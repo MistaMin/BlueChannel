@@ -164,7 +164,8 @@ for non-realtime export. Digital has the same HQ key in its Offline row on All C
 header indicator lamp. Selecting a normal Offline factor disarms HQ. Playback
 uses Standard. Full HQ can be vastly slower than real time; try a short selection first. Where
 a solve fails, the rest of the export is Standard at 16x and the panel reads "HQ failed: 16x Standard used".
-HQ solves mono instances: on a stereo track the solve fails at once and the whole export is Standard at 16x.
+A stereo track takes twice as long as a mono one. HQ cannot solve a stereo compressor or gate while **Stereo
+Link** is on (it is by default): turn it off, or the whole export is Standard at 16x.
 See [HQ mode](HQ_MODE.md) for scope and limits.
 
 HQ needs the solver library that comes with the plug-in. On Linux it is inside the VST3 and LV2 folders;

@@ -139,7 +139,7 @@ int main(int argc, char** argv)
         // Two tracks of one format and one of another at once: each as if it were alone.
         Voice one(a, 1, 1000), two(a, 2, 700), three(b, 1, 1000);
         for (int i = 0; i < 4; ++i) { one.block(); two.block(); three.block(); }
-        CHECK(files(temp) == 3);
+        CHECK(files(temp) == 4); // one for every channel
         CHECK(one.out == mono);
         CHECK(two.out == stereo);
         CHECK(three.out == mono);

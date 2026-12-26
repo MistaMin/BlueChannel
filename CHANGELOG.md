@@ -9,7 +9,9 @@
   16x and the panel says so. The editor there does not offer HQ, and the
   project keeps its HQ setting.
 - A failed HQ solve no longer mutes the export: the rest of it is Standard at 16x, and the panel reads
-  "HQ failed: 16x Standard used" until the next export. On a stereo track that is the whole export.
+  "HQ failed: 16x Standard used" until the next export.
+- Fixed: HQ Mode failed on every stereo track, on macOS too. The two channels are now solved apart, each as a mono
+  one is. A compressor or gate with Stereo Link on is not solved: that export is Standard at 16x.
 
 ## 1.1.1
 

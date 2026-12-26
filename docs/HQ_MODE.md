@@ -28,9 +28,13 @@ bias and complementary transistor pair. It no longer has the Standard model's id
 core injection completely inaudible at the terminals.
 
 Capacitor, inductor, optical and flux states persist across host blocks. Continuous controls glide over 20 ms through controlled components, rather than rebuilding the circuit
-on every automation change. Switching physical input source or the Mic gain switch restarts the full solver and its histories. Stereo instances have separate
-channels and linked digital compressor/gate detectors; each plugin instance has an isolated simulator
-library and transient state. Entering offline, resetting, switching HQ, changing the input source or Mic gain switch, or changing the integration factor
+on every automation change. Switching physical input source or the Mic gain switch restarts the full solver and its histories. Every channel of a
+plugin instance has an isolated simulator library, circuit and transient state of its own: a stereo solve is two
+one-channel solves, one after the other. (Both channels in one circuit do not find their operating point: the
+rounding errors of ngspice's matrix solver, with its default pivot threshold, keep it from settling, though either
+channel alone settles in some 54 iterations.) A compressor or gate that is on and linked across the channels
+(Stereo Link, on by default) needs both at every sample, so HQ does not solve it: the export is then Standard at
+16x with **HQ failed**. Turn Stereo Link off to use HQ with stereo dynamics. Entering offline, resetting, switching HQ, changing the input source or Mic gain switch, or changing the integration factor
 starts a new solve from the circuit operating point.
 
 The existing digital detector algorithms remain the product's sidechain design. Compressor/gate control

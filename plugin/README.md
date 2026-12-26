@@ -64,7 +64,7 @@ For host tests beside the installed release, feature `qa-identity` builds the sa
 
 ## Known limits
 
-- HQ Mode solves mono instances. A stereo solve fails to find its operating point ("timestep too small") and the render is Standard at 16x with "HQ failed", as documented for a failed solve. The JUCE build's renderer fails the same way: it is the same source.
+- HQ Mode solves the channels of a stereo instance apart, so it cannot solve a compressor or gate that is linked across them: the render is then Standard at 16x with "HQ failed".
 - Sessions saved by the JUCE build open in the port in every format (`load_foreign_state`; tests load states captured from the 1.0.0 VST3 and Audio Unit). The released 1.1.0 reads them in CLAP only. The AAX path is tested with the release's state under the chunk id `juce`, not with a chunk a Pro Tools session saved.
 - The SDK's shell build cannot ask a library that also holds C++ for its Audio Unit codes, so `scripts/build.sh` passes them.
 - Windows and Linux (`../.github/workflows/linux.yml`) are built and tested by machine only: nobody has opened the editor there.

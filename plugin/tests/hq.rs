@@ -80,6 +80,26 @@ fn an_offline_hq_render_solves_the_circuit_and_agrees_with_the_standard_engine()
     assert!(a > 0.01 && difference.abs() < 1.0, "standard {a}, HQ {b}");
 }
 
+/// Two channels are two solves: each is, sample for sample, the one-channel solve of its input.
+#[cfg(feature = "hq")]
+#[test]
+fn a_stereo_solve_is_the_solve_of_each_channel() {
+    const FRAMES: usize = 16; // a solve is slow, and any difference shows from the start
+    let solve = |inputs: &[f32]| {
+        let mut hq = plugin(true, true, inputs.len());
+        let tone = sine(0, 1).remove(0);
+        let mut io: Vec<Vec<f32>> = inputs.iter().map(|gain| tone[..FRAMES].iter().map(|s| s * gain).collect()).collect();
+        hq.plugin.process(&mut ChannelsMut::new(&mut io), FRAMES);
+        let (status, error) = hq.hq_status();
+        assert_eq!(status, HqStatus::Solving, "{error}");
+        io
+    };
+    let stereo = solve(&[1.0, -0.5]);
+    assert!(rms(&stereo[0]) > 1e-3 && stereo[0] != stereo[1]);
+    assert!(stereo[0] == solve(&[1.0])[0], "left");
+    assert!(stereo[1] == solve(&[-0.5])[0], "right");
+}
+
 /// What Standard renders offline at 16x, the best quality there is without the solver.
 #[cfg(feature = "hq")]
 fn standard_at_16x(channels: usize) -> Fixture {
@@ -89,20 +109,23 @@ fn standard_at_16x(channels: usize) -> Fixture {
 }
 
 /// A solve that fails is replaced by Standard at 16x and says so, until the next offline pass
-/// (docs/HQ_MODE.md). Today a two-channel solve is such a failure: the solver does not find
-/// the operating point of the stereo circuit ("timestep too small"), in the JUCE build's
-/// renderer as well. When that is fixed this test needs another way to make a solve fail.
+/// (docs/HQ_MODE.md). A compressor that is linked across two channels is such a failure: the
+/// channels are solved apart, and that one needs both at once.
 #[cfg(feature = "hq")]
 #[test]
 fn a_failed_solve_renders_standard_at_16x_and_reports_it() {
     let mut hq = plugin(true, true, 2);
+    let mut standard = standard_at_16x(2);
+    for p in [&mut hq, &mut standard] {
+        assert!(p.plugin.set_param("compin", 1.0));
+    }
     let out = render(&mut hq, 8);
     let (status, error) = hq.hq_status();
-    assert_eq!(status, HqStatus::Failed, "a stereo solve now works: see the comment");
-    assert!(!error.is_empty());
+    assert_eq!(status, HqStatus::Failed);
+    assert!(error.contains("linked"), "{error}");
     assert_eq!(hq.plugin.telemetry().active_factor, 16);
     assert!(rms(&out) > 0.01);
-    assert!(out == render(&mut standard_at_16x(2), 8));
+    assert!(out == render(&mut standard, 8));
     // The host is back in real time: the notice stays, through a reset too, until HQ is turned off.
     hq.plugin.set_offline(false);
     hq.plugin.reset();
