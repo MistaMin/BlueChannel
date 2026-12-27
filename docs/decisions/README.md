@@ -9,3 +9,4 @@
 | [005](ADR-005-circuit-ranges-and-extensions.md) | Panel ranges follow the circuit; later-revision features added as documented extensions | accepted |
 | [006](ADR-006-oversampling-and-render-bank.md) | Explicit factors, zero latency, separate render bank | accepted |
 | [007](ADR-007-open-gaps.md) | Ship 0.1.0 with listening and DAW acceptance open | deferred (gaps open) |
+| [008](008-hq-component-solver.md) | Separate offline HQ component solver | accepted, amended 2026-12-27: a failed render goes on at 16x |

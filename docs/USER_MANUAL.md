@@ -162,11 +162,18 @@ and **Overview** to return to the graphs. **Analogue** returns to the main panel
 Select the final **HQ** lamp in the analogue **Offline** selector to arm the full component solver
 for non-realtime export. Digital has the same HQ key in its Offline row on All Controls, with a
 header indicator lamp. Selecting a normal Offline factor disarms HQ. Playback
-uses Standard. Full HQ can be vastly slower than real time; try a short selection first. Where
-a solve fails, the rest of the export is Standard at 16x and the panel reads "HQ failed: 16x Standard used".
-A stereo track takes twice as long as a mono one. HQ cannot solve a stereo compressor or gate while **Stereo
+uses Standard. HQ is vastly slower than real time: one second of mono sound would take five to twelve hours
+on an Intel Core i5-4590T, and stereo twice as long. Try a few milliseconds first, and set a small render
+block in the host (64 samples, say): HQ solves whole blocks, so with a large one even a very short export
+takes long.
+
+Where a solve fails, the rest of the export is Standard at 16x and the panel reads "HQ failed: 16x Standard
+used". In the VST3 this message is gone after the export in a host that restarts the plug-in then, as REAPER
+does. HQ cannot solve a stereo compressor or gate while **Stereo
 Link** is on (it is by default): turn it off, or the whole export is Standard at 16x.
 See [HQ mode](HQ_MODE.md) for scope and limits.
+
+On Windows, HQ has not been tested on real Windows yet, only under Wine.
 
 HQ needs the solver library that comes with the plug-in. On Linux and Windows it is inside the VST3
 and LV2 folders; the CLAP there is a single file, and its library is in the folder `Blue Channel HQ` beside it,

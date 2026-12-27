@@ -4,13 +4,13 @@
 
 - HQ Mode on Linux (CLAP, VST3, LV2) and Windows (CLAP, VST3): the plug-ins come with the same ngspice 47 solver
   as on macOS, built by `tools/build_hq_simulator_linux.sh` and `tools/build_hq_simulator_windows.sh`. Beside the
-  CLAP file it is in the folder `Blue Channel HQ`.
+  CLAP file it is in the folder `Blue Channel HQ`. The Windows build has not been tested on real Windows yet.
 - Fixed: with HQ on, a build without the solver (Linux and Windows up to 1.1.1) exported silence, also from
   a project saved on macOS. Without the solver, or where its library is missing, the export is now Standard at
   16x and the panel says so. The editor there does not offer HQ, and the
   project keeps its HQ setting.
 - A failed HQ solve no longer mutes the export: the rest of it is Standard at 16x, and the panel reads
-  "HQ failed: 16x Standard used" until the next export.
+  "HQ failed: 16x Standard used" until the next export (in the VST3 the message can be gone after the export).
 - Fixed: HQ Mode failed on every stereo track, on macOS too. The two channels are now solved apart, each as a mono
   one is. A compressor or gate with Stereo Link on is not solved: that export is Standard at 16x.
 - HQ Mode no longer records all 1200 circuit nodes at every step: its memory grew with the length of the render,

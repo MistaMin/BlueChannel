@@ -43,7 +43,8 @@ and LV2** under `usr/lib`; copy the contents of `vst3`, `clap` and `lv2` there t
 manifest are on the [release page](https://github.com/MistaMin/BlueChannel/releases/tag/v1.1.1).
 
 Not in 1.1: a standalone application, and LV2 and AAX on Windows. HQ mode is in the macOS
-build only up to 1.1.1; the next version has it on Linux and Windows too. The Windows
+build only up to 1.1.1; the next version has it on Linux and Windows too, where it has not been tested on
+real Windows yet. The Windows
 and Linux builds were built and tested by machine and have not been opened in a host by a person. For the
 missing platforms and formats, [1.0.0](https://github.com/MistaMin/BlueChannel/releases/tag/v1.0.0)
 stays available.
@@ -55,8 +56,10 @@ See the [User Guide](docs/USER_MANUAL.md), [HQ mode](docs/HQ_MODE.md), the
 ([1.1.0](docs/RELEASE_1.1.0.md), [1.0](docs/RELEASE_1.0.0.md)).
 
 **Offline HQ is experimental and can be extremely slow.** Begin with a millisecond-scale selection.
-A failed solve is replaced by Standard at 16x and displays its status; playback remains Standard. Long solves retain probe
-history and grow in memory. Full-solve estimates do not turn estimated parts into measured hardware.
+One second of mono sound would take five to twelve hours on an Intel Core i5-4590T, and a large render block in the
+host makes a short export longer. Where a solve fails, the export goes on with Standard at 16x and the panel
+says so (in the VST3 only until the export ends). A stereo compressor or gate with Stereo Link on is not
+solved. Playback remains Standard. Full-solve estimates do not turn estimated parts into measured hardware.
 Listening acceptance, multi-instance DAW checks and long-render validation remain open. See
 [measurements and limits](docs/MEASUREMENTS.md).
 
@@ -74,7 +77,7 @@ cargo test
 ```
 
 `plugin/README.md` describes the layout, the tests and the options, including HQ mode (`--hq`, which
-needs a shared ngspice library; see [the simulator build script](tools/build_hq_simulator_macos.sh)).
+needs a shared ngspice library; `tools/build_hq_simulator_macos.sh`, `_linux.sh` and `_windows.sh` build it).
 All authored numerical model code is included; no private hardware source documents are needed.
 
 The JUCE build that 1.0 was made from is at tag `v1.0.0`. The model it shares with 1.1 stays in

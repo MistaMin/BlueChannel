@@ -12,7 +12,11 @@ HQ retains the selected offline integration factor, with its usual 4x minimum. T
 during playback and **HQ: component solve** during a host non-realtime callback. Hosts that never report
 non-realtime processing continue using Standard. The full solve takes thousands of times
 the audio duration or more (one channel on a 2.0 GHz Core i5-4590T: 17,000 to 42,000 times, five to twelve
-hours for a second of sound; ngspice uses one thread); begin with a very short selection.
+hours for a second of sound, calculated from renders of 2 ms; ngspice uses one thread, and a stereo solve takes
+twice as long); begin with a very short selection. The solver computes every block that the host sends to its
+end, also where the export needs only the first samples of it. With a large host block a very short export
+therefore takes much longer than its length suggests: 2 ms at 48 kHz are 96 samples, but one block of 512
+samples is more than five times that. Choose a small render block in the host, such as 64 samples.
 
 The Mic preamp now starts selected at a calibrated **0 dB** detent. A software level correction after
 the mic circuit makes that detent nominally unity input-to-output at 1 kHz (150-ohm source, Classic input
@@ -76,8 +80,8 @@ The simulator keeps the last solved step only, not a history of the render. Long
 convergence sweeps, listening acceptance and DAW bounce acceptance are still open.
 Release 1.0.0 packages a universal macOS build. Signing, notarisation and validation results are recorded
 with the release artifacts. On Linux the CLAP and VST3 were checked in REAPER with renders of a few
-milliseconds. On Windows only the pieces were checked, under Wine: no Windows host has loaded
-that build yet.
+milliseconds. **The Windows build has not been tested on real Windows:** its solver and tests ran under Wine
+only, and no Windows host has loaded the plug-ins yet.
 
 ## Build
 
