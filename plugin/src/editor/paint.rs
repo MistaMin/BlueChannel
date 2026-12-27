@@ -1138,6 +1138,17 @@ fn comp_graph(s: &mut Scene, r: R, l: &Looks) {
     for (i, (name, colour)) in [("THRESH", D_ACCENT), ("RATIO", 0xffffc04a), ("MAKEUP", 0xff5ae07a)].into_iter().enumerate() {
         let (hx, hy) = curve.handle(&a, i);
         s.fill_ellipse_solid(Scene::ellipse_at(Point::new(hx, hy), 6.0), c(colour));
-        text_c(s, hx, hy + if i == 1 { -16.0 } else { 18.0 }, name, c(colour), SMALL);
+        // The curve runs down and left of THRESH and MAKEUP, so their labels go to the free side:
+        // THRESH above left, MAKEUP below right. Both stay inside the plot, which the repaint
+        // reach of the graph is sized to.
+        // A handle can sit above or below the plot when the curve is pushed out of range. Its label is
+        // then left out rather than moved, so it never lands on another label or outside the plot.
+        let in_plot = hy >= a.y && hy <= a.bottom();
+        match i {
+            0 if in_plot => text_r(s, hx - 9.0, (hy - 10.0).max(a.y + 12.0), name, c(colour), SMALL),
+            1 => text_c(s, hx, hy - 16.0, name, c(colour), SMALL),
+            2 if in_plot => text_l(s, hx + 9.0, (hy + 18.0).min(a.bottom() - 4.0), name, c(colour), SMALL),
+            _ => {}
+        }
     }
 }

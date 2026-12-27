@@ -40,7 +40,7 @@ scripts/build.sh --hq                        # macOS: universal CLAP, LV2, VST3,
 scripts/build_linux.sh --hq                  # Linux: CLAP, LV2 and VST3, in dist/
 ```
 
-Version 1.1.0 was built with OpenPluginSDK `ded6d8d` and GoodLookin DRI 0.2.1; version 1.1.1 is built with OpenPluginSDK `247999b`, which has GoodLookin DRI in its tree. The Windows plug-ins (CLAP and VST3) and their installer are built by `../.github/workflows/windows.yml` with the SDK's `scripts/windows/build_plugin.ps1`.
+Version 1.1.0 was built with OpenPluginSDK `ded6d8d` and GoodLookin DRI 0.2.1; version 1.1.1 with OpenPluginSDK `247999b`. The source is now built with OpenPluginSDK `25de1de`. Both have GoodLookin DRI in their tree. The Windows plug-ins (CLAP and VST3) and their installer are built by `../.github/workflows/windows.yml` with the SDK's `scripts/windows/build_plugin.ps1`.
 
 The shared ngspice library is built by `../tools/build_hq_simulator_macos.sh`, `_linux.sh` and `_windows.sh`. A plug-in looks for it beside its binary, then in the folder `Blue Channel HQ` beside it (the CLAP, one file on Linux and Windows), and loads a private copy for each instance. Where it is missing, HQ is not offered and an export with HQ on is Standard at 16x. `../tests/hq_loader` tests this with a stand-in for the library.
 
