@@ -8,7 +8,9 @@
 namespace bluechannel::hq
 {
 // The component solver allocates and blocks. Call render ONLY when the host reports non-realtime.
-// Each renderer owns an isolated simulator library, circuit, and transient history.
+// Each renderer owns an isolated simulator library, circuit, and transient history for every channel. Two
+// channels in one circuit do not find their operating point (docs/HQ_MODE.md), so a compressor or gate that is
+// linked across the channels cannot be solved: render returns false and error() says so.
 class Renderer
 {
 public:
@@ -20,9 +22,15 @@ public:
     bool render(double* const* io, int frames, const double* const* key, int keyChannels,
                 const model::Controls&, int factor, model::Telemetry&);
     static bool compiled();
+    // Whether the solver is in the build and its library is there. The first call looks for the file: not realtime.
+    static bool available();
     const char* error() const;
 private:
     struct Impl;
-    std::unique_ptr<Impl> impl;
+    static bool solve(Impl&, double* const* io, int frames, const double* const* key, int keyChannels,
+                      const model::Controls&, int factor, model::Telemetry&);
+    std::unique_ptr<Impl> impl, right; // the left or only channel, and the right one
+    std::unique_ptr<model::Telemetry> rightTelemetry;
+    bool stopped = false; // two channels: neither is solved after one has failed, until restart
 };
 }

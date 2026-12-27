@@ -48,8 +48,8 @@ impl HqStatus {
         match self {
             Self::Armed => "Standard / full HQ on export",
             Self::Solving => "HQ: component solve",
-            Self::Failed => "HQ failed: render muted",
-            Self::Unavailable => "Offline HQ unavailable",
+            Self::Failed => "HQ failed: 16x Standard used",
+            Self::Unavailable => "HQ unavailable: exports use 16x",
             Self::Idle => "Standard",
         }
     }

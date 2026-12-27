@@ -10,8 +10,13 @@ on All Controls; the header lamp indicates its state. Selecting a normal Offline
 The existing `hq` boolean and `offlineos` host choice remain separate for session/automation compatibility;
 HQ retains the selected offline integration factor, with its usual 4x minimum. The status reads **Standard / full HQ on export**
 during playback and **HQ: component solve** during a host non-realtime callback. Hosts that never report
-non-realtime processing continue using Standard. The full solve can take hundreds or thousands of times
-the audio duration; begin with a short selection.
+non-realtime processing continue using Standard. The full solve takes thousands of times
+the audio duration or more (one channel on a 2.0 GHz Core i5-4590T: 17,000 to 42,000 times, five to twelve
+hours for a second of sound, calculated from renders of 2 ms; ngspice uses one thread, and a stereo solve takes
+twice as long); begin with a very short selection. The solver computes every block that the host sends to its
+end, also where the export needs only the first samples of it. With a large host block a very short export
+therefore takes much longer than its length suggests: 2 ms at 48 kHz are 96 samples, but one block of 512
+samples is more than five times that. Choose a small render block in the host, such as 64 samples.
 
 The Mic preamp now starts selected at a calibrated **0 dB** detent. A software level correction after
 the mic circuit makes that detent nominally unity input-to-output at 1 kHz (150-ohm source, Classic input
@@ -27,9 +32,13 @@ bias and complementary transistor pair. It no longer has the Standard model's id
 core injection completely inaudible at the terminals.
 
 Capacitor, inductor, optical and flux states persist across host blocks. Continuous controls glide over 20 ms through controlled components, rather than rebuilding the circuit
-on every automation change. Switching physical input source or the Mic gain switch restarts the full solver and its histories. Stereo instances have separate
-channels and linked digital compressor/gate detectors; each plugin instance has an isolated simulator
-library and transient state. Entering offline, resetting, switching HQ, changing the input source or Mic gain switch, or changing the integration factor
+on every automation change. Switching physical input source or the Mic gain switch restarts the full solver and its histories. Every channel of a
+plugin instance has an isolated simulator library, circuit and transient state of its own: a stereo solve is two
+one-channel solves, one after the other. (Both channels in one circuit do not find their operating point: the
+rounding errors of ngspice's matrix solver, with its default pivot threshold, keep it from settling, though either
+channel alone settles in some 54 iterations.) A compressor or gate that is on and linked across the channels
+(Stereo Link, on by default) needs both at every sample, so HQ does not solve it: the export is then Standard at
+16x with **HQ failed**. Turn Stereo Link off to use HQ with stereo dynamics. Entering offline, resetting, switching HQ, changing the input source or Mic gain switch, or changing the integration factor
 starts a new solve from the circuit operating point.
 
 The existing digital detector algorithms remain the product's sidechain design. Compressor/gate control
@@ -45,9 +54,14 @@ minimum. The circuit solver also chooses smaller steps when its convergence/erro
 The configured Newton tolerances are reltol 1e-5, abstol 1e-12 A and vntol 1e-6 V, Gear integration order at
 most 2, and a 1 TΩ numerical shunt. These settings are finite numerical tolerances, not an exact solution.
 
-If a component solve fails, HQ mutes that offline block and subsequent blocks, and displays **HQ failed:
-render muted**. There is no automatic substitution of Standard audio. Reset or start a new offline pass to
-retry. A build without the optional solver reports HQ unavailable and likewise mutes an attempted HQ export.
+If a component solve fails, that offline block and subsequent blocks are Standard at 16x, which has followed
+the solve from the start of the pass, and the status reads **HQ failed: 16x Standard used** until the next
+offline pass or until HQ is turned off. (A VST3 shows it only during the export where the host restarts the
+plug-in afterwards, as REAPER does.) Reset or start a new offline pass to retry.
+
+A build without the optional solver, or whose solver library is missing, exports Standard at 16x while HQ is on. Its Offline selector has no HQ
+entry, and the status reads **HQ unavailable: exports use 16x**. The `hq` value stays in the project, for a
+build that has the solver, until another Offline entry is chosen.
 
 ## Model limits
 
@@ -62,17 +76,19 @@ component tolerance/noise, omitted inserts/converters and other unmodelled hardw
 Amplifiers remain nonlinear macros, not transistor-level reconstructions of their internal silicon.
 
 The transient horizon is one hour; a longer continuous pass fails explicitly at that boundary.
-The simulator retains saved transient probe history, so memory grows with render length. Long-render
-memory limits, numerical convergence sweeps, listening acceptance and DAW bounce acceptance are still open.
+The simulator keeps the last solved step only, not a history of the render. Long renders, numerical
+convergence sweeps, listening acceptance and DAW bounce acceptance are still open.
 Release 1.0.0 packages a universal macOS build. Signing, notarisation and validation results are recorded
-with the release artifacts. Windows/Linux HQ packaging is not validated.
+with the release artifacts. On Linux the CLAP and VST3 were checked in REAPER with renders of a few
+milliseconds. **The Windows build has not been tested on real Windows:** its solver and tests ran under Wine
+only, and no Windows host has loaded the plug-ins yet.
 
 ## Build
 
 The numerical model is `Source/Circuit/HQAudioCircuit.h`, which is not part of the public repository. A build
 does not read private reference documents, diagrams or extraction tools. Install shared ngspice headers
-and a library, then configure `-DBLUECHANNEL_HQ=ON`. Standard-only builds can leave this option off; their
-HQ status reports unavailable if an HQ export is attempted.
+and a library, then configure `-DBLUECHANNEL_HQ=ON`. Standard-only builds can leave this option off; they
+export Standard at 16x where a project has HQ on.
 
 For the universal macOS release, run `tools/build_hq_simulator_macos.sh`, then configure:
 
@@ -86,7 +102,13 @@ cmake --build build/release-macos
 ctest --test-dir build/release-macos --output-on-failure
 ```
 
-The package embeds the shared simulator beside each executable and includes its notices. Each offline
+For Linux, run `tools/build_hq_simulator_linux.sh`, then `plugin/scripts/build_linux.sh --hq`. For
+Windows, `tools/build_hq_simulator_windows.sh` makes the DLL in MSYS2 or on Linux with mingw-w64, and
+`.github/workflows/windows.yml` has the steps that build and package the plug-ins with it. Microsoft's
+compiler takes at most 16,380 characters in one string literal, so the circuit text has to be in pieces there.
+
+The package embeds the shared simulator beside each executable (beside a single-file CLAP: in the folder
+`Blue Channel HQ`) and includes its notices. Each offline
 instance loads a private temporary copy. See `NGSPICE_SOURCE_NOTICE.txt` for the corresponding-source
 archive, build options and replacement permissions. No optional external code-model modules are shipped.
 The [shared-library interface](https://ngspice.sourceforge.io/shared.html) documents the callbacks used.

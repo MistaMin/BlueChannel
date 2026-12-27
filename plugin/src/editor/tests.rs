@@ -4,7 +4,7 @@ use std::rc::Rc;
 use openplugin::core::editor::Gesture;
 
 use super::*;
-use crate::engine::Telemetry;
+use crate::engine::{Engine, Telemetry};
 
 type Log = Rc<RefCell<Vec<Gesture>>>;
 
@@ -190,7 +190,8 @@ fn the_route_keys_and_the_selectors_work_as_on_the_release() {
         })
         .collect();
     assert_eq!(seen, [2.0, 3.0, 4.0, 0.0, 1.0]);
-    // The Offline key ends on HQ, which is its own parameter, and leaves it again.
+    // The Offline key ends on HQ, which is its own parameter, and leaves it again. Without the
+    // solver it ends on 16x.
     let (x, y, _, h) = centre_of(&e, ix::OFFLINEOS);
     let mut seen = Vec::new();
     for _ in 0..8 {
@@ -198,7 +199,47 @@ fn the_route_keys_and_the_selectors_work_as_on_the_release() {
         e.mouse_up(x + 20.0, y + h * 0.5);
         seen.push((e.values()[ix::OFFLINEOS], e.values()[ix::HQ]));
     }
-    assert_eq!(seen, [(1.0, 0.0), (2.0, 0.0), (3.0, 0.0), (4.0, 0.0), (5.0, 0.0), (5.0, 1.0), (0.0, 0.0), (1.0, 0.0)]);
+    let ends = if Engine::hq_available() { [(5.0, 1.0), (0.0, 0.0), (1.0, 0.0)] } else { [(0.0, 0.0), (1.0, 0.0), (2.0, 0.0)] };
+    assert_eq!(seen[..5], [(1.0, 0.0), (2.0, 0.0), (3.0, 0.0), (4.0, 0.0), (5.0, 0.0)]);
+    assert_eq!(seen[5..], ends);
+}
+
+/// A build without the solver does not offer HQ. A project that has it on keeps it until another
+/// Offline setting is chosen, and the editor says what its exports use.
+#[test]
+fn without_the_solver_hq_is_not_offered_and_the_editor_says_what_is_used() {
+    if Engine::hq_available() {
+        return;
+    }
+    for (skin, details, page) in pages() {
+        let (mut e, log) = showing(skin, details);
+        assert!(!e.widgets.iter().any(|w| matches!(w.kind, Kind::HqLamp)), "{page:?} has an HQ lamp");
+        let shared = Arc::new(Shared::default());
+        shared.set_settings(EditorSettings { skin, ..EditorSettings::default() });
+        e.bind(Some(shared.clone()));
+        e.param_changed(ix::HQ, 1.0);
+        shared.publish(&Telemetry { hq_status: HqStatus::Unavailable as i32, ..Telemetry::default() }, 2, false);
+        e.tick(1.0 / 30.0);
+        assert_eq!(e.hq.text(), "HQ unavailable: exports use 16x");
+        assert!(e.tooltips().iter().any(|t| t.text.contains("HQ solver is missing") && t.text.contains("16x")));
+        assert_eq!((e.values()[ix::HQ], params_of(&log)), (1.0, vec![]), "{page:?} changed the project");
+        let selector = e.widgets.iter().find_map(|w| match w.kind {
+            Kind::Step { names, key_w, hq: true, .. } => Some((names, paint::step_rows(w.rect, key_w, names.len()))),
+            Kind::Seg { names, hq: true, .. } => Some((names, paint::seg_rect(w.rect))),
+            _ => None,
+        });
+        let Some((names, options)) = selector else {
+            assert_eq!(page, Page::Overview);
+            continue;
+        };
+        assert_eq!(names.last(), Some(&"16x"));
+        assert_eq!(paint::selected(ix::OFFLINEOS, true, e.values(), names.len()), 5, "16x is lit");
+        // The last option is 16x, not HQ.
+        let at = (options.0 + options.2 - 4.0, options.1 + options.3 - 4.0);
+        e.mouse_down(at.0, at.1, 1);
+        e.mouse_up(at.0, at.1);
+        assert_eq!((e.values()[ix::OFFLINEOS], e.values()[ix::HQ]), (5.0, 0.0), "{page:?}");
+    }
 }
 
 #[test]

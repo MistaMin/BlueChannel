@@ -397,7 +397,7 @@ impl BlueEditor {
                 let now = if hq && self.values[ix::HQ] > 0.5 { n - 1 } else { self.values[param].round() as usize };
                 // A selector's key steps on; a lamp row or a segment picks its own option.
                 let next = if !step { part } else if part == 0 { (now + 1) % n } else { part - 1 };
-                if hq && next == n - 1 {
+                if hq && next == panel::OFFLINE_HQ {
                     self.set(ix::HQ, 1.0);
                 } else {
                     if hq {
@@ -776,6 +776,9 @@ impl Editor for BlueEditor {
             let text = match &w.kind {
                 Kind::Route { .. } => "In: the section is in the audio path. Comp, Gate: it filters that key instead of the audio",
                 Kind::SkinKey => "Switch between the analogue panel and the graphical Digital interface (display only)",
+                Kind::Status { .. } if self.hq == HqStatus::Unavailable => {
+                    "The HQ solver is missing (not in this build, or its library file is gone), so exports use Standard at 16x. The project keeps HQ for a build that has it, until another Offline setting is chosen here."
+                }
                 Kind::HqLamp => "Full component solve is selected through Offline in All Controls. Playback uses Standard.",
                 Kind::EqGraph => "Equaliser response: drag frequency and gain; scroll a mid band for Q",
                 Kind::CompGraph => "Compressor detector target: drag threshold and ratio",

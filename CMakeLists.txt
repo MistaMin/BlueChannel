@@ -39,3 +39,18 @@ target_include_directories(BlueChannelBench PRIVATE Source)
 
 add_executable(BlueChannelMeasure tests/measure.cpp)
 target_include_directories(BlueChannelMeasure PRIVATE Source)
+
+# How a plug-in finds and loads HQ Mode's solver library, with a stand-in for the library.
+add_library(BlueChannelHQStandIn MODULE tests/hq_loader/stand_in.c)
+target_include_directories(BlueChannelHQStandIn PRIVATE tests/hq_loader)
+set_target_properties(BlueChannelHQStandIn PROPERTIES PREFIX "" OUTPUT_NAME hq-stand-in)
+add_library(BlueChannelHQModule MODULE tests/hq_loader/module.cpp Source/Plugin/HQRenderer.cpp)
+target_include_directories(BlueChannelHQModule PRIVATE plugin/cpp/hq_shim Source Source/Plugin tests/hq_loader)
+target_compile_definitions(BlueChannelHQModule PRIVATE BLUECHANNEL_HQ=1 BLUECHANNEL_HQ_LIBRARY=""
+    BLUECHANNEL_HQ_LIBRARY_NAME="hq-stand-in${CMAKE_SHARED_MODULE_SUFFIX}")
+target_link_libraries(BlueChannelHQModule PRIVATE ${CMAKE_DL_LIBS})
+add_executable(BlueChannelHQLoaderTest tests/hq_loader/loader_test.cpp)
+target_link_libraries(BlueChannelHQLoaderTest PRIVATE ${CMAKE_DL_LIBS})
+add_dependencies(BlueChannelHQLoaderTest BlueChannelHQStandIn BlueChannelHQModule)
+add_test(NAME hq_loader COMMAND BlueChannelHQLoaderTest $<TARGET_FILE:BlueChannelHQModule>
+    $<TARGET_FILE:BlueChannelHQStandIn> ${CMAKE_CURRENT_BINARY_DIR}/hq_loader)

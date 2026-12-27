@@ -21,7 +21,7 @@ their own terms. Installers include the license and notice texts.
 | VST3 SDK (Steinberg) | VST3 format | MIT |
 | AudioUnitSDK (Apple, macOS only) | Audio Unit format | Apache License 2.0 |
 | AAX SDK (Avid, macOS only) | AAX format | Avid AAX Developer Agreement / SDK License |
-| ngspice 47 (macOS only, loaded at run time) | HQ Mode's offline solver | BSD, MIT and LGPL parts; see below |
+| ngspice 47 (loaded at run time) | HQ Mode's offline solver | BSD, MIT and LGPL parts; see below |
 
 The standalone application, which is built from source and not part of the release, also links cpal
 (Apache License 2.0), coreaudio-rs, coreaudio-sys, core-foundation-sys, dasp_sample and mach2 (MIT or
@@ -62,7 +62,7 @@ Python is a development dependency and is not bundled. HQ-enabled releases inclu
 shared ngspice 47 library and its complete notices. Our build disables OSDI, KLU, OpenMP and readline; it retains the default sparse solver, CIDER, the public-domain
 XSPICE core (needed for numerical shunts) and the LGPL numeric-parameter code. Optional external
 code-model modules, including the GPL table modules, are not shipped or loaded. The library's
-BSD/MIT/LGPL permissions remain in force. Corresponding upstream source and the exact macOS build script
+BSD/MIT/LGPL permissions remain in force. Corresponding upstream source and the exact build scripts
 are included as a separate release source archive; see `NGSPICE_SOURCE_NOTICE.txt`.
 
 

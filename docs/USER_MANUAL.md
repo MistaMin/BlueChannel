@@ -157,15 +157,29 @@ contribute to the white audio curve. Range switches and routing remain independe
 Use **All Controls** for all parameters, including gate, de-esser, blend, listening and oversampling,
 and **Overview** to return to the graphs. **Analogue** returns to the main panel.
 
-## HQ mode (macOS)
+## HQ mode
 
 Select the final **HQ** lamp in the analogue **Offline** selector to arm the full component solver
 for non-realtime export. Digital has the same HQ key in its Offline row on All Controls, with a
 header indicator lamp. Selecting a normal Offline factor disarms HQ. Playback
-uses Standard. Full HQ can be vastly slower than real time; try a short selection first. A failed solve
-mutes export and marks it failed. HQ solves mono instances: on a stereo track the solve fails and the
-export is muted with "HQ failed". The Windows build has no HQ mode. See [HQ mode](HQ_MODE.md) for scope
-and limits.
+uses Standard. HQ is vastly slower than real time: one second of mono sound would take five to twelve hours
+on an Intel Core i5-4590T, and stereo twice as long. Try a few milliseconds first, and set a small render
+block in the host (64 samples, say): HQ solves whole blocks, so with a large one even a very short export
+takes long.
+
+Where a solve fails, the rest of the export is Standard at 16x and the panel reads "HQ failed: 16x Standard
+used". In the VST3 this message is gone after the export in a host that restarts the plug-in then, as REAPER
+does. HQ cannot solve a stereo compressor or gate while **Stereo
+Link** is on (it is by default): turn it off, or the whole export is Standard at 16x.
+See [HQ mode](HQ_MODE.md) for scope and limits.
+
+On Windows, HQ has not been tested on real Windows yet, only under Wine.
+
+HQ needs the solver library that comes with the plug-in. On Linux and Windows it is inside the VST3
+and LV2 folders; the CLAP there is a single file, and its library is in the folder `Blue Channel HQ` beside it,
+which has to be copied along (the Windows installer does). Without the library the plug-in does not offer HQ: a project that
+has HQ on exports with Standard at 16x, the panel reads "HQ unavailable: exports use 16x", and the project
+keeps HQ for a build that has the solver, unless you choose another Offline setting.
 
 New instances and Init select the Mic preamp at **0 dB**, with trim and output at zero. This is nominal
 unity at 1 kHz with the default Classic input impedance and assumed 150-ohm source. The old near-unity
@@ -195,8 +209,8 @@ ids, in the same order. What differs:
 
 - **macOS 11 or later (Apple Silicon and Intel):** VST3, Audio Unit, CLAP, LV2 and AAX.
 - **Windows 10 or later (x64):** VST3 and CLAP.
-- **Linux (x86_64, glibc 2.35 or later):** VST3, CLAP and LV2, in a tarball; copy them to `~/.vst3`,
-  `~/.clap` and `~/.lv2`. No HQ mode.
+- **Linux (x86_64, glibc 2.35 or later):** VST3, CLAP and LV2, in a tarball; copy the contents of
+  its folders to `~/.vst3`, `~/.clap` and `~/.lv2` (for CLAP, the folder `Blue Channel HQ` too).
 - A standalone application is built from source and is not in the installers.
 - **Licensing:** Blue Channel source code is MIT licensed. The official plugin binaries, including the macOS AAX plugin, are distributed as **freeware**, free of charge for personal or commercial audio production.
 - **Third-party attribution:** The AAX plugin is digitally signed with PACE Eden for Pro Tools compatibility. See [BINARY_LICENSE.txt](../BINARY_LICENSE.txt) and [THIRD_PARTY_LICENSES.md](../THIRD_PARTY_LICENSES.md).

@@ -43,9 +43,11 @@ Name: "docs"; Description: "User guide and license texts"; Types: full custom; F
 [Files]
 Source: "{#StageDir}\Blue Channel.vst3\*"; DestDir: "{commoncf64}\VST3\Blue Channel.vst3"; Components: vst3; Flags: recursesubdirs ignoreversion
 Source: "{#StageDir}\Blue Channel.clap"; DestDir: "{commoncf64}\CLAP"; Components: clap; Flags: ignoreversion
+Source: "{#StageDir}\Blue Channel HQ\*"; DestDir: "{commoncf64}\CLAP\Blue Channel HQ"; Components: clap; Flags: recursesubdirs ignoreversion
 Source: "{#StageDir}\USER_MANUAL.md"; DestDir: "{app}"; Components: docs; Flags: ignoreversion
 Source: "{#StageDir}\CHANGELOG.md"; DestDir: "{app}"; Components: docs; Flags: ignoreversion
 Source: "{#StageDir}\LICENSE"; DestDir: "{app}"; Components: docs; Flags: ignoreversion
 Source: "{#StageDir}\THIRD_PARTY_LICENSES.md"; DestDir: "{app}"; Components: docs; Flags: ignoreversion
 Source: "{#StageDir}\BINARY_LICENSE.txt"; DestDir: "{app}"; Components: docs; Flags: ignoreversion
+Source: "{#StageDir}\NGSPICE_SOURCE_NOTICE.txt"; DestDir: "{app}"; Components: docs; Flags: ignoreversion
 Source: "{#StageDir}\images\*"; DestDir: "{app}\images"; Components: docs; Flags: recursesubdirs ignoreversion

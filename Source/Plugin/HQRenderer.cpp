@@ -13,6 +13,8 @@
 #include "Circuit/HQAudioCircuit.h"
 #if JUCE_MAC || JUCE_LINUX
 #include <dlfcn.h>
+#elif JUCE_WINDOWS
+#include <windows.h>
 #endif
 #endif
 
@@ -21,6 +23,34 @@ namespace bluechannel::hq
 namespace
 {
 std::string number(double v) { std::ostringstream s; s << std::setprecision(17) << v; return s.str(); }
+#if BLUECHANNEL_HQ
+// The simulator library: beside the plugin binary; in a folder beside it, where the plugin is one file (CLAP on
+// Linux and Windows); or where this build was told that it is.
+juce::File solverLibrary()
+{
+    juce::File binary;
+#if JUCE_MAC || JUCE_LINUX
+    Dl_info info {};
+    if (dladdr(reinterpret_cast<void*>(&Renderer::compiled), &info) && info.dli_fname)
+        binary = juce::File(juce::String::fromUTF8(info.dli_fname));
+#elif JUCE_WINDOWS
+    HMODULE module = nullptr;
+    wchar_t name[32768] {};
+    if (GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                           reinterpret_cast<LPCWSTR>(&Renderer::compiled), &module)
+        && GetModuleFileNameW(module, name, DWORD(std::size(name))) > 0)
+        binary = juce::File(juce::String(name));
+#endif
+    if (binary.existsAsFile())
+    {
+        const auto folder = binary.getParentDirectory();
+        for (const auto& local : {folder.getChildFile(BLUECHANNEL_HQ_LIBRARY_NAME),
+                                  folder.getChildFile("Blue Channel HQ").getChildFile(BLUECHANNEL_HQ_LIBRARY_NAME)})
+            if (local.existsAsFile()) return local;
+    }
+    return juce::File(BLUECHANNEL_HQ_LIBRARY);
+}
+#endif
 }
 struct Renderer::Impl
 {
@@ -279,16 +309,7 @@ struct Renderer::Impl
     bool openLibrary()
     {
         if (command) return true;
-        juce::File source;
-#if JUCE_MAC || JUCE_LINUX
-        Dl_info info {};
-        if (dladdr(reinterpret_cast<void*>(&Renderer::compiled), &info) && info.dli_fname)
-        {
-            auto local = juce::File(juce::String::fromUTF8(info.dli_fname)).getParentDirectory().getChildFile(BLUECHANNEL_HQ_LIBRARY_NAME);
-            if (local.existsAsFile()) source = local;
-        }
-#endif
-        if (!source.existsAsFile()) source = juce::File(BLUECHANNEL_HQ_LIBRARY);
+        auto source = solverLibrary();
         for (int i=0; i<16 && source.isSymbolicLink(); ++i) source=source.getLinkedTarget();
 #if JUCE_MAC || JUCE_LINUX
         const juce::File temp(juce::SystemStats::getEnvironmentVariable("TMPDIR", "/tmp"));
@@ -317,6 +338,8 @@ struct Renderer::Impl
         int ident = 0;
         initSync(voltage,current,nullptr,&ident,this);
         send("set noaskquit");
+        // The run is announced as an hour long. ngspice estimates its memory from that and, on Windows, refuses it.
+        send("set no_mem_check");
         return !failed;
     }
     bool start(int factor)
@@ -354,7 +377,6 @@ struct Renderer::Impl
                 std::string str(seed); auto equal=str.find('=');
                 deck += ".nodeset v("+prefix+"."+str.substr(0,equal)+")="+str.substr(equal+1)+"\n";
             }
-            deck += ".save v("+prefix+".outp) v("+prefix+".outn) v("+prefix+".inputtap) v("+prefix+".compkey) v("+prefix+".gatekey) v("+prefix+".xdeess.filter_out) v("+prefix+".faded) v("+prefix+".xlimit.xopt4.state) v("+prefix+".xdeess.xopt2.state)\n";
         }
         deck += ".options gmin=1e-12 rshunt=1e12 reltol=1e-5 abstol=1e-12 vntol=1e-6 method=gear maxord=2 itl1=1000 itl4=100\n.end\n";
         juce::StringArray lines;
@@ -376,24 +398,65 @@ struct Renderer::Impl
 Renderer::Renderer() : impl(std::make_unique<Impl>()) {}
 Renderer::~Renderer() = default;
 bool Renderer::compiled() { return BLUECHANNEL_HQ != 0; }
-const char* Renderer::error() const { return impl->failure.c_str(); }
+bool Renderer::available()
+{
+#if BLUECHANNEL_HQ
+    static const bool found = solverLibrary().existsAsFile();
+    return found;
+#else
+    return false;
+#endif
+}
+const char* Renderer::error() const { return (right && impl->failure.empty() ? right : impl)->failure.c_str(); }
 void Renderer::prepare(double fs, int block, int channels)
 {
-    impl->fs=impl->baseRate=fs; impl->blockSize=std::max(1,block); impl->channels=std::clamp(channels,1,2);
+    if (channels<2) right.reset();
+    else if (!right) { right=std::make_unique<Impl>(); rightTelemetry=std::make_unique<model::Telemetry>(); }
+    for (auto* one : {impl.get(),right.get()})
+    {
+        if (!one) continue;
+        one->fs=one->baseRate=fs; one->blockSize=std::max(1,block); one->channels=1;
 #if BLUECHANNEL_HQ
-    for (auto* bank : {&impl->input,&impl->keys,&impl->solved})
-        for (auto& b : *bank) b.assign(size_t(impl->blockSize)*16,0);
-    for (auto* bank : {&impl->baseInput,&impl->baseKey})
-        for (auto& b : *bank) b.assign(size_t(impl->blockSize),0);
+        for (auto* bank : {&one->input,&one->keys,&one->solved})
+            for (auto& b : *bank) b.assign(size_t(one->blockSize)*16,0);
+        for (auto* bank : {&one->baseInput,&one->baseKey})
+            for (auto& b : *bank) b.assign(size_t(one->blockSize),0);
 #endif
+    }
     restart();
 }
-void Renderer::restart() { impl->needsRestart=true; }
+void Renderer::restart() { impl->needsRestart=true; if (right) right->needsRestart=true; stopped=false; }
 bool Renderer::render(double* const* io, int n, const double* const* key, int kc,
                       const model::Controls& controls, int factor, model::Telemetry& telemetry)
 {
+    if (!right) return solve(*impl,io,n,key,kc,controls,factor,telemetry);
+    if (stopped) return false;
+    stopped=true;
+    if (controls.link && !controls.bypass && (controls.compIn || controls.gateIn))
+    {
+        impl->failure="HQ does not solve a compressor or gate that is linked across the channels";
+        return false;
+    }
+    auto& t=*rightTelemetry;
+    if (!solve(*impl,io,n,key,kc,controls,factor,telemetry)
+        || !solve(*right,io+1,n,key && kc>1 ? key+1 : key,std::min(kc,1),controls,factor,t)) return false;
+    using T=model::Telemetry;
+    T::raise(telemetry.inputPeak[1],t.inputPeak[0].exchange(0));
+    T::raise(telemetry.outputPeak[1],t.outputPeak[0].exchange(0));
+    telemetry.inputSquare[1].store(t.inputSquare[0].load());
+    telemetry.outputSquare[1].store(t.outputSquare[0].load());
+    T::raise(telemetry.compGr,t.compGr.exchange(0));
+    T::raise(telemetry.gateGr,t.gateGr.exchange(0));
+    T::raise(telemetry.limiterGr,t.limiterGr.exchange(0));
+    T::raise(telemetry.deessLed,t.deessLed.exchange(0));
+    if (t.overload.exchange(false)) telemetry.overload.store(true);
+    stopped=false;
+    return true;
+}
+bool Renderer::solve(Impl& s, double* const* io, int n, const double* const* key, int kc,
+                     const model::Controls& controls, int factor, model::Telemetry& telemetry)
+{
 #if BLUECHANNEL_HQ
-    auto& s=*impl;
     if (n<=0 || n>s.blockSize) return false;
     factor=std::clamp(factor,4,16);
     // Source and mic gain-switch changes start a new operating point, including the fixed unity calibration.
@@ -433,6 +496,10 @@ bool Renderer::render(double* const* io, int n, const double* const* key, int kc
     {
         // Minimum 4x integration; higher offline settings tighten the maximum adaptive step.
         const double dt=1/s.fs;
+        // data() gets every node at every step; ngspice itself keeps the last step only. Otherwise it reserves storage
+        // for the announced hour, 5 GB for each of 1200 nodes at 4x, which Windows does not grant. "delete all" above
+        // deletes this setting too, so it is not a line of the deck.
+        s.send("save none");
         s.send("tran "+number(dt)+" 3600 0 "+number(dt));
         s.running=true;
     }
@@ -458,7 +525,7 @@ bool Renderer::render(double* const* io, int n, const double* const* key, int kc
     return true;
 #else
     juce::ignoreUnused(io,n,key,kc,controls,factor,telemetry);
-    impl->failure="HQ component solver is not included in this build";
+    s.failure="HQ component solver is not included in this build";
     return false;
 #endif
 }
