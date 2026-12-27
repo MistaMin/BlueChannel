@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Fixed: playback and exports at 1x, 4x, 8x or 16x oversampling faded in over the first 10 ms, so a sound at the
+  very start was nearly silent. They now start at full level; a change of the oversampling while playing still fades in.
+- Built against OpenPluginSDK `25de1de`. Parameters and saved projects are unchanged.
+- VST3: an offline render starts with the project's settings, and no unprocessed input gets into it.
+- VST3 on Linux: closing the editor while the parameter menu is open no longer crashes REAPER, and Escape no longer
+  opens a second menu.
+- Windows and Linux: a control's highlight clears when the pointer leaves the editor.
+
 ## 1.1.1
 
 See docs/RELEASE_1.1.1.md for what was checked and what was not.
